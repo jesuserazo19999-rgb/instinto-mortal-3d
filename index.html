@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Instinto Mortal 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:#f5f0e6;font-family:Arial,sans-serif}
+#app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(#252d34,#080b10)}
+header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#090d12;border-bottom:1px solid #554a39}
+h1{font-size:20px;letter-spacing:4px;color:#e8c17c;margin:0}small{color:#9ea8ad;letter-spacing:2px;font-size:10px}
+#hud{height:70px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:15px;align-items:center;padding:8px 4vw}
+.name{font-weight:900;letter-spacing:2px;font-size:14px}.right{text-align:right}
+.bar{height:15px;border:1px solid #887c69;background:#24282b;margin-top:5px;padding:2px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#a22c1d,#f1ad52);transition:width .15s}
+#hp2{background:linear-gradient(90deg,#e7b75e,#a22c1d);margin-left:auto}
+#round{text-align:center;color:#e8c17c;font-size:11px;letter-spacing:2px;line-height:1.6}
+#abilityNotice{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:9px 16px;background:#090d12dd;border:1px solid #d2a45d;color:#ffe0a1;font-weight:900;letter-spacing:2px;font-size:13px;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none;white-space:nowrap;z-index:3;text-shadow:0 2px 5px #000}
+#scene{position:relative;flex:1;min-height:0;margin:0 10px;border:1px solid #655a48;overflow:hidden;background:#121a20}
+#scene canvas{display:block;width:100%;height:100%}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05080a77;text-align:center}
+.panel{max-width:440px;margin:15px;padding:24px 30px;background:#080c10ed;border:1px solid #c29a5c;box-shadow:0 12px 50px #000}
+.panel h2{color:#e9c47e;letter-spacing:3px;font-size:30px;margin:0 0 10px}
+.panel p{font-size:13px;color:#d5d5d0;line-height:1.5}
+button{border:0;background:linear-gradient(120deg,#e9c37b,#98512e);color:#111;font-weight:900;letter-spacing:2px;padding:12px 24px;cursor:pointer;margin-top:8px}
+#status{position:absolute;left:12px;bottom:10px;color:#c9c3b6;background:#080b10aa;padding:7px 10px;font-size:11px}
+#customOpen,#customPanel{display:none!important}#customOpen{margin:0;padding:9px 13px;font-size:10px;border:1px solid #8f744f;background:#24211d;color:#f2d49c;border-radius:5px}
+#customPanel{display:none;position:absolute;z-index:8;right:12px;top:12px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#080d12f2;border:1px solid #c29a5c;padding:15px;box-shadow:0 12px 45px #000}
+#customPanel h3{margin:0 0 10px;color:#e9c47e;letter-spacing:2px}
+#customPanel label{display:block;color:#c8c2b6;font-size:11px;margin:8px 0 4px}
+#customPanel input,#customPanel select{width:100%;padding:9px;background:#1b252c;color:#fff;border:1px solid #58636b;border-radius:4px}
+#customPanel .twocol{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#customPanel button{margin-right:5px;padding:9px 12px;font-size:10px}
+footer{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 3vw;color:#aab2b7;font-size:11px}
+kbd{color:#f0d39b;font-weight:bold}
+.mobile{display:none;gap:5px}.mobile button{padding:10px 9px;margin:0;background:#26313a;color:#fff;border:1px solid #68727b;border-radius:6px;touch-action:none}
+#rosterPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}#rosterPick label{display:block;font-size:10px;color:#e4c58e;letter-spacing:1px}#rosterPick select{width:100%;padding:9px;background:#1b252c;color:#fff;border:1px solid #8b7659;border-radius:4px;margin-top:4px}.rosterHint{font-size:10px;color:#aab2b7;margin:4px 0 10px}@media(max-width:650px){header{height:45px}h1{font-size:15px}#hud{height:60px}.name{font-size:11px}footer{height:65px}.help{display:none}.mobile{display:flex;flex-wrap:wrap;justify-content:center}.mobile button{font-size:9px}}
+
+#tournamentUI{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:radial-gradient(#202a32f5,#05080af7);padding:14px;overflow:auto}
+#tournamentUI .mp-card{width:min(760px,100%);max-height:94dvh;overflow:auto;background:#080d12;border:1px solid #c29a5c;padding:20px;box-shadow:0 16px 60px #000}
+#tournamentUI h2{color:#e9c47e;letter-spacing:2px;margin:0 0 10px;font-size:24px}
+#tournamentUI p{color:#c6cbd0;font-size:13px;line-height:1.45}
+#tournamentUI input,#tournamentUI select{background:#1b252c;color:white;border:1px solid #65717a;padding:11px;width:100%;margin:5px 0 10px;border-radius:4px}
+#tournamentUI button,.mp-controls button{border:0;background:linear-gradient(120deg,#e9c37b,#98512e);color:#111;font-weight:900;padding:11px 14px;margin:4px;cursor:pointer;border-radius:4px}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mp-list{background:#111a20;border:1px solid #35434d;padding:10px;max-height:230px;overflow:auto;color:#e5e5e5;font-size:13px}
+.mp-code{font-size:25px;letter-spacing:5px;color:#f6d28d;font-weight:900;text-align:center;padding:8px}
+#mpQR{width:160px;height:160px;object-fit:contain;background:white;padding:5px;display:block;margin:8px auto}
+#networkHud{position:fixed;z-index:900;left:10px;right:10px;bottom:12px;display:none;pointer-events:none}
+#networkHud .mp-status{max-width:560px;margin:0 auto 8px;background:#080d12ed;border:1px solid #c29a5c;padding:9px;text-align:center;color:#ffe1a5;font-size:13px}
+.mp-controls{pointer-events:auto;display:grid;grid-template-columns:repeat(4,minmax(54px,1fr));gap:5px;max-width:560px;margin:auto;background:#080d12dd;padding:8px;border:1px solid #69553c}
+.mp-controls button{margin:0;padding:13px 4px;touch-action:none;font-size:12px}
+#mpBracket{font-size:12px;line-height:1.6;color:#dce1e4;white-space:pre-wrap}
+#algebraQuiz{display:none;position:fixed;z-index:1200;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));background:#080d12f5;border:2px solid #e9c37b;box-shadow:0 15px 60px #000;padding:18px;text-align:center;color:#fff}
+#algebraQuiz h3{color:#f4cf8b;margin:0 0 8px;font-size:21px;letter-spacing:1px}
+#algebraQuiz p{font-size:17px;line-height:1.45;margin:10px 0}
+#quizOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#quizOptions button{margin:0;min-height:48px;font-size:15px;letter-spacing:0}
+#quizClock{color:#f4cf8b;font-weight:900;font-size:13px}
+#quizFeedback{min-height:24px;color:#ffe2a7;font-size:13px;margin-top:8px}
+#networkHud.quiz-frozen .mp-controls{opacity:.38;filter:grayscale(1)}
+@media(max-width:620px){#algebraQuiz{padding:13px}#algebraQuiz p{font-size:15px}#quizOptions{grid-template-columns:1fr 1fr}#quizOptions button{padding:13px 4px}}
+@media(max-width:620px){#tournamentUI .mp-card{padding:14px}.mp-grid{grid-template-columns:1fr}#mpQR{width:130px;height:130px}.mp-controls button{padding:15px 3px}}
+
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
+</script>
+</head>
+<body><div id="app">
+<header><div><h1>INSTINTO MORTAL 3D</h1><small>ARENA DE BESTIAS · COMBATE 1 VS 1</small></div><button id="customOpen">PERSONALIZAR LUCHADORES</button></header>
+<div id="hud">
+<div><div class="name">FENRIR</div><div class="bar"><div class="fill" id="hp1"></div></div></div>
+<div id="round">RONDA 01<br>VS</div>
+<div><div class="name right">LUNA</div><div class="bar"><div class="fill" id="hp2"></div></div></div>
+</div>
+<div id="scene"><div id="abilityNotice"></div><div id="overlay"><div class="panel"><h2>INSTINTO MORTAL</h2><p>Elige dos luchadores de modelos 3D externos gratuitos. Cada uno tiene su propio cuerpo, esqueleto y animaciones.</p><div id="rosterPick"><div><label for="pick1">LUCHADOR 1</label><select id="pick1"></select></div><div><label for="pick2">LUCHADOR 2</label><select id="pick2"></select></div></div><div class="rosterHint">Hombre lobo · Reina loba · Cabra mecánica · Gato robótico</div><p><b>CONTROLES</b><br>A / D correr · W saltar · S esquivar · J puño · K patada · H empujón · L especial</p><button id="start">ENTRAR A LA ARENA</button></div></div><div id="status">Cargando modelos 3D…</div>
+<div id="customPanel"><h3>CREADOR DE LUCHADORES</h3>
+<label for="editSide">Personaje que vas a editar</label><select id="editSide"><option value="0">Luchador 1</option><option value="1">Luchador 2</option></select>
+<label for="editSpecies">Elige uno de los personajes disponibles</label><select id="editSpecies"></select>
+<label for="editName">Nombre personalizado</label><input id="editName" maxlength="18" value="RAZOR" placeholder="Nombre del luchador">
+<div class="twocol"><div><label for="editColor">Color del pelaje</label><input id="editColor" type="color" value="#c87927"></div><div><label for="editClothes">Ropa</label><select id="editClothes"><option value="none">Sin ropa</option><option value="vest">Chaleco de combate</option><option value="armor">Armadura</option><option value="shirt">Camiseta</option></select></div></div>
+<div class="twocol"><div><label for="editHat">Sombrero / accesorio</label><select id="editHat"><option value="none">Ninguno</option><option value="cap">Gorra</option><option value="helmet">Casco</option><option value="crown">Corona</option><option value="bandana">Bandana</option></select></div><div><label for="editGloves">Guantes</label><select id="editGloves"><option value="none">Sin guantes</option><option value="boxing">Guantes de boxeo</option><option value="leather">Guantes de cuero</option><option value="metal">Guanteletes</option></select></div></div>
+<button id="applyLook">APLICAR CAMBIOS</button><button id="closeCustom" style="background:#303b43;color:white">CERRAR</button>
+<p style="font-size:10px;color:#9da8ad;line-height:1.4">Los modelos se cargan desde una biblioteca externa gratuita. El marcador muestra el nombre del luchador.</p></div></div>
+<footer><div class="help"><kbd>A / D</kbd> Correr · <kbd>W</kbd> Saltar · <kbd>S</kbd> Esquivar · <kbd>J</kbd> Puño · <kbd>K</kbd> Patada · <kbd>L</kbd> Especial · <kbd>H</kbd> Empujón</div><div class="mobile"><button data-k="a">◀</button><button data-k="w">SALTO</button><button data-k="s">ESQUIVA</button><button data-k="d">▶</button><button data-k="j">PUÑO</button><button data-k="k">PATADA</button><button data-k="l">ESPECIAL</button><button data-k="h">EMPUJÓN</button></div><div>DERROTA A TU RIVAL<br><small>Modelos GLB externos · animaciones incluidas · licencia CC0</small></div></footer>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
+const gltfLoader = new GLTFLoader();
+const externalAssetCache = new Map();
+const host=document.getElementById('scene'),status=document.getElementById('status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x18232b);scene.fog=new THREE.Fog(0x18232b,17,42);
+const camera=new THREE.PerspectiveCamera(37,1,.1,100);camera.position.set(0,5.0,14.2);camera.lookAt(0,1.25,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);
+function resize(){let w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+scene.add(new THREE.HemisphereLight(0xaec7d5,0x30231a,2.1));
+const key=new THREE.DirectionalLight(0xffdfb0,3.2);key.position.set(-5,10,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-13;key.shadow.camera.right=13;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;scene.add(key);
+const rim=new THREE.SpotLight(0xff8b42,100,30,Math.PI/4,.6,1.4);rim.position.set(0,10,-5);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,28),new THREE.MeshStandardMaterial({color:0x55504a,roughness:.94}));floor.rotation.x=-Math.PI/2;floor.position.y=-.06;floor.receiveShadow=true;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.CylinderGeometry(7.8,8.4,.18,64),new THREE.MeshStandardMaterial({color:0x37332e,roughness:.85}));ring.position.y=.02;ring.receiveShadow=true;scene.add(ring);
+const inner=new THREE.Mesh(new THREE.CylinderGeometry(7.2,7.2,.025,64),new THREE.MeshStandardMaterial({color:0x75604a,roughness:1}));inner.position.y=.12;scene.add(inner);
+const grid=new THREE.GridHelper(15,30,0x98836b,0x4d4943);grid.position.y=.14;scene.add(grid);
+// Stone arena walls, columns and braziers
+const stone=new THREE.MeshStandardMaterial({color:0x4a4b48,roughness:1}),darkStone=new THREE.MeshStandardMaterial({color:0x252c2d,roughness:1});
+for(let i=0;i<13;i++){let x=-12+i*2;let wall=new THREE.Mesh(new THREE.BoxGeometry(1.85,4.6,.8),stone);wall.position.set(x,2.3,-8);wall.castShadow=true;scene.add(wall);let inset=new THREE.Mesh(new THREE.BoxGeometry(1.35,3.4,.12),darkStone);inset.position.set(x,2.3,-7.55);scene.add(inset)}
+for(let z of [-5,0,5])for(let x of [-10,10]){let col=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,4.8,12),stone);col.position.set(x,2.4,z-4);col.castShadow=true;scene.add(col);let cap=new THREE.Mesh(new THREE.CylinderGeometry(.55,.48,.25,12),darkStone);cap.position.set(x,4.85,z-4);scene.add(cap);let flame=new THREE.PointLight(0xff8c3c,32,8);flame.position.set(x,5.5,z-4);scene.add(flame);let fire=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),new THREE.MeshBasicMaterial({color:0xff9b43}));fire.position.copy(flame.position);scene.add(fire)}
+// Dusty volumetric-style atmosphere specks
+const dustGeo=new THREE.BufferGeometry(),dustN=450,dustPos=new Float32Array(dustN*3);for(let i=0;i<dustN;i++){dustPos[i*3]=(Math.random()-.5)*24;dustPos[i*3+1]=Math.random()*6;dustPos[i*3+2]=(Math.random()-.5)*16-2}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd7b98d,size:.035,transparent:true,opacity:.48})));
+const urls={tiger:'https://vinish-models.pages.dev/big-cats/tiger.glb',gorilla:'https://vinish-models.pages.dev/monkeys-and-apes/silverback-gorilla.glb'};
+// Modelos locales de respaldo: garantizan que los luchadores siempre sean visibles.
+function createFallbackAnimal(kind){
+ // Luchador antropomorfo articulado: cabeza animal + cuerpo humanoide + pivotes independientes.
+ const root=new THREE.Group(),tiger=kind==='tiger';
+ const palettes={
+  tiger:[0xc87927,0x211914,0xe8d4b5,0xd9a52c,0x39241b],
+  gorilla:[0x292b2e,0x111416,0x77716b,0x80664b,0x17191a],
+  wolf:[0x858b91,0x34383d,0xd0d0c8,0x9eaaad,0x30343a],
+  lion:[0xb77b32,0x4b2816,0xe8c58e,0xc99a45,0x3b261c],
+  bear:[0x69452e,0x2b1c14,0xb99b78,0x98734c,0x30231d],
+  fox:[0xd66b25,0x552512,0xf1d7b1,0xc58b32,0x3d2418],
+  panther:[0x20242a,0x080a0d,0x5c6065,0x9caaad,0x15171a],
+  rhino:[0x77736c,0x393a38,0xc1b8a8,0x9c8e79,0x292a28],
+  crocodile:[0x54745a,0x263d30,0xb2a77a,0x8d9c5b,0x263329],
+  eagle:[0x8b6543,0x342719,0xe4d3b3,0xd9a52c,0x35291f]
+ };
+ const pal=palettes[kind]||palettes.gorilla;
+ const fur=new THREE.MeshStandardMaterial({color:pal[0],roughness:.86});
+ const dark=new THREE.MeshStandardMaterial({color:pal[1],roughness:.9});
+ const pale=new THREE.MeshStandardMaterial({color:pal[2],roughness:.92});
+ const gold=new THREE.MeshStandardMaterial({color:pal[3],roughness:.38});
+ const glove=new THREE.MeshStandardMaterial({color:pal[4],roughness:.7,metalness:.04});
+ function ell(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,18),mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ function capsule(parent,mat,len,r,atY=-len/2){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.05,len-r*2),6,12),mat);m.position.y=atY;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ // Pelvis, torso and neck form a visibly upright fighter silhouette.
+ const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);ell(pelvis,fur,[0,0,0],[.39,.28,.27]);
+ const torso=new THREE.Group();torso.position.y=.18;pelvis.add(torso);ell(torso,fur,[0,.39,0],[tiger?.48:.58,.62,.34],28);
+ ell(torso,pale,[0,.36,.285],[.31,.39,.075],20);
+ const neck=new THREE.Group();neck.position.y=.91;torso.add(neck);ell(neck,fur,[0,.05,0],[.23,.25,.23]);
+ // Animal head, muzzle, ears, eyes and tiger markings.
+ const head=new THREE.Group();head.position.set(0,.25,.04);neck.add(head);
+ ell(head,fur,[0,.20,0],[tiger?.34:.39,.36,.34],28);
+ if(tiger){
+  ell(head,pale,[0,.02,.27],[.25,.16,.20]);ell(head,dark,[0,.10,.43],[.10,.065,.07]);
+  for(const side of [-1,1]){ell(head,fur,[side*.25,.47,-.02],[.12,.16,.11]);ell(head,dark,[side*.25,.49,.045],[.065,.10,.055]);ell(head,gold,[side*.14,.24,.285],[.055,.045,.035],14);ell(head,dark,[side*.14,.24,.31],[.018,.035,.012],10)}
+  for(let i=-2;i<=2;i++){let stripe=ell(head,dark,[i*.105,.47,.12],[.025,.13,.025],10);stripe.rotation.z=i*.12}
+ }else{
+  ell(head,dark,[0,.02,.27],[.29,.22,.22]);ell(head,pale,[0,-.13,.36],[.20,.10,.12]);
+  ell(head,dark,[0,.13,.44],[.13,.075,.06]);
+  for(const side of [-1,1]){ell(head,fur,[side*.31,.32,-.02],[.14,.17,.12]);ell(head,dark,[side*.15,.26,.30],[.10,.09,.08]);ell(head,gold,[side*.14,.27,.35],[.025,.025,.02],12)}
+  ell(head,dark,[0,.45,.12],[.34,.12,.25]);
+ }
+ // Arms with shoulder, elbow and wrist pivots; fists are oversized enough to read in combat.
+ const rig={pelvis,torso,head,arms:[],legs:[],tail:null};
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*(tiger?.48:.58),.78,0);torso.add(shoulder);
+  ell(shoulder,fur,[0,0,0],[.22,.23,.23]);capsule(shoulder,fur,.48,.16);
+  const elbow=new THREE.Group();elbow.position.y=-.46;shoulder.add(elbow);ell(elbow,fur,[0,0,0],[.16,.16,.16]);capsule(elbow,fur,.43,.135);
+  const wrist=new THREE.Group();wrist.position.y=-.42;elbow.add(wrist);ell(wrist,glove,[0,-.10,.08],[.18,.16,.22]);
+  for(let k=-1;k<=1;k++)ell(wrist,glove,[k*.09,-.20,.20],[.055,.075,.10],12);
+  rig.arms.push({side,shoulder,elbow,wrist});
+  const hip=new THREE.Group();hip.position.set(side*.23,-.08,0);pelvis.add(hip);ell(hip,fur,[0,0,0],[.22,.25,.24]);capsule(hip,fur,.52,.18);
+  const knee=new THREE.Group();knee.position.y=-.49;hip.add(knee);
+  // Rodilla anatómica y pantorrilla con volumen muscular, no una simple barra cilíndrica.
+  ell(knee,fur,[0,0,0],[.175,.18,.17]);capsule(knee,fur,.48,tiger?.145:.16);
+  ell(knee,fur,[0,-.23,.035],[.145,.22,.15]);
+  const ankle=new THREE.Group();ankle.position.y=-.45;knee.add(ankle);
+  // Tobillo y talón integrados a un pie de animal con dedos individualizados.
+  ell(ankle,fur,[0,-.015,.015],[.145,.16,.15]);
+  const paw=new THREE.Group();paw.position.set(0,-.105,.105);ankle.add(paw);
+  if(tiger){
+   // Pata felina: palma ancha, almohadilla dorsal, cuatro dedos y garras curvas visibles.
+   ell(paw,fur,[0,0,.075],[.205,.125,.285],24);
+   ell(paw,pale,[0,.085,.13],[.145,.035,.17],20);
+   const clawMat=new THREE.MeshStandardMaterial({color:0xe4d9c5,roughness:.38,metalness:.02});
+   for(let toe=0;toe<4;toe++){
+    const tx=(toe-1.5)*.092, tz=.265-Math.abs(toe-1.5)*.018;
+    ell(paw,fur,[tx,-.006,tz],[.073,.085,.115],16);
+    const claw=new THREE.Mesh(new THREE.ConeGeometry(.032,.105,10),clawMat);claw.rotation.x=Math.PI/2;claw.position.set(tx,-.018,tz+.095);claw.castShadow=true;paw.add(claw);
+   }
+   // Pelaje corto en el borde de la muñeca/pata.
+   for(let n=0;n<7;n++){const a=n/7*Math.PI*2;ell(paw,pale,[Math.cos(a)*.17,.025,Math.sin(a)*.11],[.035,.035,.055],10)}
+  }else{
+   // Pie de gorila: talón ancho, planta plana, dedos largos y pulgar separado.
+   ell(paw,fur,[0,0,.07],[.245,.115,.31],24);
+   ell(paw,dark,[0,-.075,.075],[.205,.035,.25],20);
+   const nailMat=new THREE.MeshStandardMaterial({color:0x77716a,roughness:.72});
+   for(let toe=0;toe<4;toe++){
+    const tx=(toe-1.5)*.115,tz=.285-Math.abs(toe-1.5)*.025;
+    ell(paw,fur,[tx,-.005,tz],[.073,.075,.145],16);
+    ell(paw,nailMat,[tx,-.005,tz+.105],[.043,.022,.055],12);
+   }
+   ell(paw,fur,[.245,.005,.12],[.095,.075,.15],16); // dedo gordo divergente
+   ell(paw,nailMat,[.275,.005,.245],[.045,.022,.05],12);
+  }
+  rig.legs.push({side,hip,knee,ankle,paw});
+ }
+ if(tiger){const tail=new THREE.Group();tail.position.set(0,.12,-.22);pelvis.add(tail);let curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.05,.12,-.35),new THREE.Vector3(.12,.30,-.65),new THREE.Vector3(.08,.42,-.95)]);tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,.055,10,false),fur));ell(tail,dark,[.08,.42,-.95],[.065,.065,.09]);rig.tail=tail}
+  // Cabezas y siluetas claramente diferenciadas para las diez especies.
+  const addHead=(geo,mat,x,y,z,sx,sy,sz,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;head.add(m);return m};
+  if(kind==='wolf'||kind==='fox'){
+   const muzzle=new THREE.MeshStandardMaterial({color:kind==='wolf'?0xb8b9b5:0xe8b17a,roughness:.92});
+   addHead(new THREE.ConeGeometry(.19,.48,12),muzzle,0,.02,.34,.9,.85,1.35,Math.PI);
+   for(const side of [-1,1]){addHead(new THREE.ConeGeometry(.115,.48,10),fur,side*.22,.49,-.04,.82,1.3,.72,side*-.12);addHead(new THREE.SphereGeometry(.055,12,8),gold,side*.145,.25,.30,1,1,.7)}
+  }
+  if(kind==='lion'){
+   const mane=new THREE.Mesh(new THREE.SphereGeometry(.46,24,18),new THREE.MeshStandardMaterial({color:0x75401c,roughness:1}));mane.scale.set(1.22,1.13,.88);mane.position.set(0,.16,-.075);head.add(mane);
+   addHead(new THREE.SphereGeometry(.20,16,12),pale,0,.02,.34,1.1,.72,1.0);
+  }
+  if(kind==='bear'){
+   for(const side of [-1,1]){addHead(new THREE.SphereGeometry(.15,16,12),fur,side*.29,.43,-.04,1,1,.8);addHead(new THREE.SphereGeometry(.07,12,8),pale,side*.29,.43,.035,1,1,.5)}
+   addHead(new THREE.SphereGeometry(.22,16,12),pale,0,.02,.34,1.2,.8,1);
+  }
+  if(kind==='panther'){
+   for(const side of [-1,1])addHead(new THREE.ConeGeometry(.12,.30,12),fur,side*.23,.46,-.02,.9,1.1,.8,side*-.12);
+   addHead(new THREE.SphereGeometry(.20,18,12),dark,0,.02,.33,1.1,.72,1);
+   for(const side of [-1,1])addHead(new THREE.SphereGeometry(.025,10,8),gold,side*.14,.23,.34,1,1,1);
+  }
+  if(kind==='rhino'){
+   const horn=new THREE.MeshStandardMaterial({color:0xd5cbb7,roughness:.8});
+   addHead(new THREE.ConeGeometry(.14,.52,12),horn,0,.26,.38,.8,1.35,.8,Math.PI);
+   addHead(new THREE.ConeGeometry(.09,.27,10),horn,0,.12,.34,.8,1.2,.8,Math.PI);
+   ell(torso,fur,[-.42,.68,-.02],[.24,.34,.34]);ell(torso,fur,[.42,.68,-.02],[.24,.34,.34]);
+  }
+  if(kind==='crocodile'){
+   const jaw=new THREE.MeshStandardMaterial({color:0xb2a77a,roughness:.95});
+   addHead(new THREE.BoxGeometry(.48,.18,.72),fur,0,-.08,.38,1,1,1);
+   addHead(new THREE.BoxGeometry(.43,.09,.64),jaw,0,-.18,.40,1,1,1);
+   for(let i=0;i<5;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.075,.20,6),fur);sp.position.set((i-2)*.14,.42,-.03);sp.rotation.z=Math.PI;torso.add(sp)}
+  }
+  if(kind==='eagle'){
+   const beak=new THREE.MeshStandardMaterial({color:0xd9a52c,roughness:.55});
+   addHead(new THREE.ConeGeometry(.16,.43,5),beak,0,.03,.40,.85,1.25,1,Math.PI/2);
+   for(const side of [-1,1]){
+    addHead(new THREE.ConeGeometry(.10,.34,8),fur,side*.22,.48,-.04,.8,1.2,.7,side*-.10);
+    const wing=new THREE.Group();wing.position.set(side*.48,.72,0);torso.add(wing);
+    const feather=new THREE.Mesh(new THREE.ConeGeometry(.16,.72,8),fur);feather.rotation.z=side>0?-Math.PI/2:Math.PI/2;feather.position.x=side*.20;wing.add(feather);
+    for(let j=0;j<3;j++){const fth=new THREE.Mesh(new THREE.ConeGeometry(.07,.45,7),pale);fth.rotation.z=side>0?-Math.PI/2:Math.PI/2;fth.position.set(side*(.22+j*.10),-.12-j*.10,.06);wing.add(fth)}
+   }
+  }
+
+  // Anatomía distintiva por especie: hocicos, crines, pico, alas, escamas, cuernos y colas.
+  const muzzleMat=new THREE.MeshStandardMaterial({color:kind==='fox'?0xf0d6b2:kind==='wolf'?0xbfc2bf:kind==='lion'?0xe3c49a:kind==='bear'?0xb99b78:kind==='crocodile'?0xb2a77a:pal[2],roughness:.92});
+  const noseMat=new THREE.MeshStandardMaterial({color:kind==='eagle'?0xd9a52c:0x171514,roughness:.55});
+  const addPart=(parent,geo,mat,pos,scale,rot=[0,0,0])=>{
+   const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+  };
+  const sphere=(parent,mat,pos,scale)=>addPart(parent,new THREE.SphereGeometry(1,20,14),mat,pos,scale);
+  if(kind==='gorilla'){
+   // Gorila: caja torácica muy ancha, cuello grueso y mandíbula pesada.
+   sphere(torso,dark,[0,.50,-.015],[.64,.67,.39]);
+   sphere(head,dark,[0,-.07,.30],[.29,.22,.23]);
+   sphere(head,pale,[0,-.19,.40],[.21,.09,.13]);
+  }
+  if(kind==='tiger'){
+   // Tigre: hocico felino, rayas laterales de mejilla y cola anillada.
+   sphere(head,pale,[0,.015,.37],[.24,.15,.23]);
+   sphere(head,dark,[0,.06,.56],[.075,.05,.045]);
+   for(const s of [-1,1])for(let n=0;n<3;n++){
+    const stripe=sphere(head,dark,[s*(.29+n*.018),.12-n*.09,.12],[.025,.09,.025]);
+    stripe.rotation.z=s*.32;
+   }
+  }
+  if(kind==='lion'){
+   // Melena abundante alrededor de toda la cabeza y mechones inferiores.
+   const maneMat=new THREE.MeshStandardMaterial({color:0x75401c,roughness:1});
+   sphere(head,maneMat,[0,.17,-.045],[.53,.53,.43]);
+   sphere(head,muzzleMat,[0,-.01,.34],[.23,.16,.24]);
+   sphere(head,noseMat,[0,.035,.535],[.075,.05,.045]);
+   for(let i=0;i<9;i++){let a=i/9*Math.PI*2;sphere(head,maneMat,[Math.cos(a)*.40,-.05+Math.sin(a)*.31,.05],[.14,.19,.13])}
+  }
+  if(kind==='wolf'){
+   // Hocico largo y estrecho, máscara facial y orejas triangulares altas.
+   sphere(head,muzzleMat,[0,.00,.39],[.17,.15,.34]);
+   sphere(head,dark,[0,.045,.66],[.07,.055,.06]);
+   for(const s of [-1,1]){
+    addPart(head,new THREE.ConeGeometry(.13,.42,12),fur,[s*.23,.53,-.02],[.82,1.25,.72],[0,0,s*-.12]);
+    sphere(head,pale,[s*.14,.25,.29],[.055,.045,.035]);
+   }
+  }
+  if(kind==='fox'){
+   // Hocico fino y puntiagudo, mejillas blancas y orejas grandes.
+   sphere(head,muzzleMat,[0,-.015,.40],[.145,.13,.37]);
+   sphere(head,noseMat,[0,.00,.72],[.055,.045,.05]);
+   sphere(head,pale,[0,-.13,.38],[.18,.075,.22]);
+   for(const s of [-1,1]){
+    addPart(head,new THREE.ConeGeometry(.15,.52,12),fur,[s*.23,.55,-.015],[.85,1.28,.72],[0,0,s*-.10]);
+    sphere(head,new THREE.SphereGeometry(1,16,12),dark,[s*.23,.43,.035],[.075,.14,.035]);
+   }
+  }
+  if(kind==='bear'){
+   // Cabeza ancha, hocico corto y orejas redondas prominentes.
+   sphere(head,muzzleMat,[0,-.045,.36],[.25,.19,.25]);
+   sphere(head,noseMat,[0,.01,.57],[.085,.065,.055]);
+   for(const s of [-1,1]){
+    sphere(head,fur,[s*.30,.48,-.015],[.15,.17,.12]);
+    sphere(head,dark,[s*.30,.49,.075],[.075,.09,.035]);
+   }
+  }
+  if(kind==='panther'){
+   // Felino negro estilizado, orejas pequeñas, hocico corto y cola larga articulada.
+   sphere(head,dark,[0,-.015,.34],[.22,.15,.23]);
+   sphere(head,noseMat,[0,.035,.54],[.055,.04,.04]);
+   for(const s of [-1,1])addPart(head,new THREE.ConeGeometry(.105,.26,12),fur,[s*.24,.48,-.015],[.9,1,.8],[0,0,s*-.12]);
+   const tail=new THREE.Group();tail.position.set(0,.08,-.24);pelvis.add(tail);
+   const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(-.12,.22,-.32),new THREE.Vector3(-.18,.42,-.65),new THREE.Vector3(.02,.48,-1.05),new THREE.Vector3(.12,.35,-1.35)]);
+   tail.add(new THREE.Mesh(new THREE.TubeGeometry(cv,28,.065,10,false),fur));rig.tail=tail;
+  }
+  if(kind==='rhino'){
+   // Cráneo macizo, dos cuernos cónicos y placas de piel gruesa en hombros.
+   const horn=new THREE.MeshStandardMaterial({color:0xe1d7c5,roughness:.82});
+   sphere(head,fur,[0,.15,.05],[.43,.39,.40]);
+   addPart(head,new THREE.ConeGeometry(.16,.62,14),horn,[0,.28,.47],[1,1.25,1],[Math.PI/2,0,0]);
+   addPart(head,new THREE.ConeGeometry(.105,.34,12),horn,[0,.12,.39],[1,1,1],[Math.PI/2,0,0]);
+   sphere(torso,fur,[0,.62,-.02],[.66,.42,.39]);
+   for(const s of [-1,1])sphere(torso,fur,[s*.47,.74,-.01],[.26,.38,.34]);
+  }
+  if(kind==='crocodile'){
+   // Hocico largo y plano con mandíbula, dientes triangulares y cresta dorsal.
+   const jawMat=new THREE.MeshStandardMaterial({color:0xc0b487,roughness:.94});
+   addPart(head,new THREE.BoxGeometry(.46,.18,.86),fur,[0,-.06,.48],[1,1,1]);
+   addPart(head,new THREE.BoxGeometry(.43,.095,.80),jawMat,[0,-.17,.50],[1,1,1]);
+   for(let i=0;i<7;i++){
+    const x=(i-3)*.105;
+    addPart(head,new THREE.ConeGeometry(.035,.13,7),new THREE.MeshStandardMaterial({color:0xf0e7ce}),[x,-.105,.30+(i%2)*.12],[1,1,1],[Math.PI,0,0]);
+   }
+   for(let i=0;i<9;i++){
+    const x=(i-4)*.105;
+    addPart(torso,new THREE.ConeGeometry(.075,.20,6),fur,[x,.93,-.20],[1,1,1],[0,0,Math.PI]);
+   }
+   const tail=new THREE.Group();tail.position.set(0,.02,-.25);pelvis.add(tail);
+   const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.05,.10,-.35),new THREE.Vector3(.10,.18,-.72),new THREE.Vector3(.05,.24,-1.12)]);
+   tail.add(new THREE.Mesh(new THREE.TubeGeometry(cv,24,.16,12,false),fur));rig.tail=tail;
+  }
+  if(kind==='eagle'){
+   // Pico ganchudo, cejas marcadas, alas amplias con plumas separadas y garras de ave.
+   const beakMat=new THREE.MeshStandardMaterial({color:0xe0a928,roughness:.48});
+   sphere(head,pale,[0,.10,.03],[.34,.38,.31]);
+   addPart(head,new THREE.ConeGeometry(.17,.48,5),beakMat,[0,.04,.42],[.9,1.15,1],[Math.PI/2,0,0]);
+   addPart(head,new THREE.ConeGeometry(.105,.22,5),beakMat,[0,-.13,.52],[.9,1,1],[Math.PI/2,0,0]);
+   for(const s of [-1,1]){
+    sphere(head,dark,[s*.14,.25,.27],[.105,.045,.045]);
+    // Ala abierta a cada lado, con plumas largas en abanico.
+    const wing=new THREE.Group();wing.position.set(s*.43,.67,-.015);torso.add(wing);
+    addPart(wing,new THREE.SphereGeometry(1,18,12),fur,[s*.24,-.02,-.02],[.38,.19,.22],[0,0,s*-.15]);
+    for(let j=0;j<6;j++){
+     const feather=addPart(wing,new THREE.ConeGeometry(.095,.72-j*.045,8),j%2?pale:fur,[s*(.35+j*.075),-.10-j*.015,-.015],[.9,1.5,1],[0,0,s*-Math.PI/2]);
+    }
+   }
+   // Patas escamosas y garras curvas amarillas en lugar de pies de mamífero.
+   const talonMat=new THREE.MeshStandardMaterial({color:0xd7a72e,roughness:.6});
+   for(const leg of rig.legs){
+    leg.paw.clear();
+    sphere(leg.paw,talonMat,[0,0,.07],[.12,.10,.20]);
+    for(let toe=0;toe<3;toe++){
+     const x=(toe-1)*.11;
+     addPart(leg.paw,new THREE.CapsuleGeometry(.035,.19,4,8),talonMat,[x,-.015,.23],[1,1,1],[Math.PI/2,0,0]);
+     addPart(leg.paw,new THREE.ConeGeometry(.035,.13,8),dark,[x,-.02,.36],[1,1,1],[Math.PI/2,0,0]);
+    }
+   }
+  }
+
+  root.userData.rig=rig;root.userData.customMaterials={fur,dark,pale};
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  return root;
+}
+const characterRoster=[
+ {id:'werewolf',label:'Hombre lobo',name:'FENRIR',color:'#777d83',url:'https://gobkit.com/freebies/human011/WerewolfCaptain.glb',credit:'Gobkit · CC0'},
+ {id:'wolfqueen',label:'Reina loba',name:'LUNA',color:'#9a9da5',url:'https://gobkit.com/freebies/human016/WolfQueen.glb',credit:'Gobkit · CC0'},
+ {id:'goatmech',label:'Cabra mecánica',name:'RAM',color:'#aaa69a',url:'https://gobkit.com/freebies/human018/GoatNeckMech.glb',credit:'Gobkit · CC0'},
+ {id:'robocat',label:'Gato robótico',name:'NYX',color:'#596d82',url:'https://gobkit.com/freebies/human018/RoboCatHelper.glb',credit:'Gobkit · CC0'}
+];
+function addStyleMeshes(f,model){
+ const rig=model.userData.rig;if(!rig)return;
+ const style=f.style||{};const metal=new THREE.MeshStandardMaterial({color:style.clothes==='armor'?0x777f86:0x252c35,metalness:style.clothes==='armor'?.72:.12,roughness:.55});
+ const cloth=new THREE.MeshStandardMaterial({color:style.clothes==='shirt'?0x254e78:style.clothes==='vest'?0x5b3424:0x313941,roughness:.9});
+ const accessory=new THREE.MeshStandardMaterial({color:0xb58a43,metalness:.45,roughness:.4});
+ const details=new THREE.Group();details.name='customWearables';model.add(details);
+ // Prenda de torso, colocada sobre el pecho y el abdomen del rig articulado.
+ if(style.clothes&&style.clothes!=='none'){
+  const torso=rig.torso;const vest=new THREE.Mesh(new THREE.CylinderGeometry(.34,.39,.68,16,1,true),style.clothes==='armor'?metal:cloth);
+  vest.position.set(0,.39,.015);vest.scale.set(1.18,1,1.02);vest.castShadow=true;torso.add(vest);details.userData.torsoItem=vest;
+  if(style.clothes==='armor'){
+   for(const side of [-1,1]){const plate=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),metal);plate.scale.set(1,.72,.48);plate.position.set(side*.43,.76,.02);plate.castShadow=true;torso.add(plate)}
+  }
+  details.add(vest);
+ }
+ // Sombreros, cascos, coronas o bandanas se fijan a la cabeza para seguir su movimiento.
+ if(style.hat&&style.hat!=='none'){
+  const hatGroup=new THREE.Group();hatGroup.position.set(0,.48,.015);rig.head.add(hatGroup);
+  if(style.hat==='crown'){
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.25,.28,.12,12),accessory);hatGroup.add(base);for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.055,.18,8),accessory);spike.position.set(Math.cos(i/5*Math.PI*2)*.20,.13,Math.sin(i/5*Math.PI*2)*.20);hatGroup.add(spike)}
+  }else if(style.hat==='bandana'){
+   const band=new THREE.Mesh(new THREE.TorusGeometry(.25,.065,8,24),new THREE.MeshStandardMaterial({color:0x9b2828}));band.rotation.x=Math.PI/2;hatGroup.add(band);
+  }else{
+   const dome=new THREE.Mesh(style.hat==='helmet'?new THREE.SphereGeometry(.29,18,12,0,Math.PI*2,0,Math.PI/2):new THREE.SphereGeometry(.27,18,12,0,Math.PI*2,0,Math.PI/2),style.hat==='helmet'?metal:cloth);dome.position.y=.05;hatGroup.add(dome);
+   const brim=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.045,20),style.hat==='helmet'?metal:cloth);brim.position.y=.015;hatGroup.add(brim);
+  }
+ }
+ // Guantes visibles cubren las manos; se añaden sobre las muñecas articuladas.
+ if(style.gloves&&style.gloves!=='none'){
+  for(const arm of rig.arms){const mat=style.gloves==='metal'?metal:new THREE.MeshStandardMaterial({color:style.gloves==='boxing'?0x9d2525:0x30231d,roughness:.72});const glove=new THREE.Mesh(new THREE.SphereGeometry(style.gloves==='boxing'?.23:.18,16,12),mat);glove.position.set(0,-.12,.09);glove.scale.set(1,1.08,1.12);glove.castShadow=true;arm.wrist.add(glove)}
+ }
+ // Rasgos distintivos de cada especie: orejas, melena, cuernos, hocico o pico.
+ const head=rig.head,fur=model.userData.customMaterials?.fur||cloth;
+ const add=(geo,mat,pos,scale,rot=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...scale);m.rotation.z=rot;m.castShadow=true;head.add(m);details.add(m);return m};
+ const cone=new THREE.ConeGeometry(.12,.38,10);
+ if(f.kind==='wolf'||f.kind==='fox'||f.kind==='eagle'){
+  for(const side of [-1,1])add(cone,fur,[side*.22,.47,-.01],[.78,1.2,.65],side*-.16);
+ }
+ if(f.kind==='lion'){
+  const mane=new THREE.Mesh(new THREE.SphereGeometry(.43,20,16),new THREE.MeshStandardMaterial({color:0x70401f,roughness:1}));mane.scale.set(1.12,1.05,.82);mane.position.set(0,.18,-.035);head.add(mane);
+ }
+ if(f.kind==='bear')for(const side of [-1,1])add(new THREE.SphereGeometry(.14,14,10),fur,[side*.28,.38,-.02],[1,1,.7]);
+ if(f.kind==='rhino')add(cone,new THREE.MeshStandardMaterial({color:0xaaa397}),[0,.22,.38],[.7,1.5,.7]);
+ if(f.kind==='crocodile')add(new THREE.BoxGeometry(.42,.18,.55),fur,[0,-.04,.35],[1,1,1]);
+ if(f.kind==='eagle')add(new THREE.ConeGeometry(.14,.32,5),new THREE.MeshStandardMaterial({color:0xd5a33b}),[0,.03,.36],[.8,1.2,1],Math.PI);
+}
+
+async function rebuildCharacter(f,kind){
+ const entry=characterRoster.find(c=>c.id===kind);
+ if(!entry)throw new Error('Personaje no disponible');
+ if(f.model){
+  f.group.remove(f.model);
+  f.model.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+ }
+ f.kind=kind;f.bones=[];f.mixer=null;f.actions={};f.rig=null;f.useExternalAnimations=true;
+ status.textContent='Descargando '+entry.label+'…';
+ let gltfPromise=externalAssetCache.get(kind);
+ if(!gltfPromise){
+  gltfPromise=gltfLoader.loadAsync(entry.url);
+  externalAssetCache.set(kind,gltfPromise);
+ }
+ let gltf;
+ try{gltf=await gltfPromise}catch(err){externalAssetCache.delete(kind);throw err}
+ const model=cloneSkeleton(gltf.scene);
+ model.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
+  if(o.isBone)f.bones.push({bone:o,name:o.name.toLowerCase(),base:o.rotation.clone()});
+ });
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ const h=Math.max(.1,size.y);
+ const scale=3.05/h;
+ model.scale.setScalar(scale);
+ model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+ f.model=model;f.group.add(model);
+ f.group.rotation.y=f.dir>0?Math.PI/2:-Math.PI/2;
+ f.mixer=new THREE.AnimationMixer(model);
+ const clips=gltf.animations||[];
+ for(const clip of clips){
+  const key=classifyClip(clip.name||'');
+  if(key&&!f.actions[key])f.actions[key]=f.mixer.clipAction(clip);
+ }
+ // Gobkit supplies Idle, Walk, Run, Death, Hit, Attack and Special clips.
+ if(!f.actions.idle&&clips[0])f.actions.idle=f.mixer.clipAction(clips[0]);
+ const attackAction=f.actions.attack||f.actions.special;
+ if(attackAction){
+  f.actions.kick=attackAction;f.actions.push=attackAction;f.actions.combo=f.actions.special||attackAction;
+ }
+ f.restRotation=model.rotation.clone();
+ f.restScale=model.scale.clone();
+ f.restPosition=model.position.clone();
+ f.hasRig=f.bones.length>0;
+ if(f.actions.idle){f.actions.idle.setLoop(THREE.LoopRepeat);f.actions.idle.play()}
+ status.textContent=entry.label+' cargado · modelo 3D externo gratuito';
+ return model;
+}
+
+function updateHudNames(){const labels=document.querySelectorAll('#hud .name');labels[0].textContent=characterRoster.find(c=>c.id===fighters[0].kind)?.label.toUpperCase()+' · '+(fighters[0].displayName||'LUCHADOR');labels[1].textContent=characterRoster.find(c=>c.id===fighters[1].kind)?.label.toUpperCase()+' · '+(fighters[1].displayName||'LUCHADOR');}
+function setupCustomizer(){
+ const species=document.getElementById('editSpecies'),pick1=document.getElementById('pick1'),pick2=document.getElementById('pick2');
+ characterRoster.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label+' · '+c.name;species.appendChild(o);for(const pick of [pick1,pick2]){const q=document.createElement('option');q.value=c.id;q.textContent=c.label+' · '+c.name;pick.appendChild(q)}});
+ pick1.value='werewolf';pick2.value='wolfqueen';
+ const panel=document.getElementById('customPanel');document.getElementById('customOpen').onclick=()=>{panel.style.display='block';loadEditor()};document.getElementById('closeCustom').onclick=()=>panel.style.display='none';
+ function loadEditor(){const f=fighters[+document.getElementById('editSide').value];document.getElementById('editSpecies').value=f.kind;document.getElementById('editName').value=f.displayName||'LUCHADOR';document.getElementById('editColor').value=f.style?.color||'#c87927';document.getElementById('editClothes').value=f.style?.clothes||'none';document.getElementById('editHat').value=f.style?.hat||'none';document.getElementById('editGloves').value=f.style?.gloves||'none'}
+ document.getElementById('editSide').onchange=loadEditor;
+ document.getElementById('applyLook').onclick=()=>{const f=fighters[+document.getElementById('editSide').value],kind=document.getElementById('editSpecies').value;f.displayName=(document.getElementById('editName').value.trim()||characterRoster.find(c=>c.id===kind).name).toUpperCase();f.style={color:document.getElementById('editColor').value,clothes:document.getElementById('editClothes').value,hat:document.getElementById('editHat').value,gloves:document.getElementById('editGloves').value};rebuildCharacter(f,kind).then(()=>{const mats=f.model?.userData?.customMaterials;if(mats?.fur)mats.fur.color.set(f.style.color);if(mats?.pale)mats.pale.color.set(f.style.color).multiplyScalar(1.18);updateHudNames();status.textContent=f.displayName+' personalizado · '+characterRoster.find(c=>c.id===kind).label;}).catch(e=>{status.textContent='No se pudo cargar el personaje: '+e.message;});};
+ loadEditor();
+}
+function animateFallbackRig(f,now){
+ const r=f.rig;if(!r)return;
+ r.pelvis.position.y=1.02;
+ const t=now*(f.kind==='tiger'?8.2:6.1),wave=Math.sin(t),phase=f.state==='run'?wave:0;
+ const total=({j:34,k:48,l:58,h:42}[f.attackType]||34),p=f.attack>0?1-Math.max(0,f.attack)/total:0;
+ const strike=Math.sin(Math.max(0,Math.min(1,(p-.22)/.56))*Math.PI);
+ r.pelvis.rotation.set(0,0,0);r.torso.rotation.set(0,0,0);r.head.rotation.set(0,0,0);
+ for(const a of r.arms){a.shoulder.rotation.set(0,0,a.side*-.10);a.elbow.rotation.set(0,0,0);a.wrist.rotation.set(0,0,0)}
+ for(const l of r.legs){l.hip.rotation.set(0,0,0);l.knee.rotation.set(0,0,0);l.ankle.rotation.set(0,0,0)}
+ if(f.state==='idle'){r.torso.rotation.x=Math.sin(now*1.8)*.025;r.head.rotation.y=Math.sin(now*1.1)*.035;if(r.tail)r.tail.rotation.x=Math.sin(now*2.4)*.18}
+ if(f.state==='run'){
+  r.pelvis.rotation.x=.06;r.torso.rotation.x=.08;
+  for(const a of r.arms){a.shoulder.rotation.x=Math.sin(t+(a.side<0?Math.PI:0))*.75;a.elbow.rotation.x=-.25}
+  for(const l of r.legs){const q=Math.sin(t+(l.side<0?Math.PI:0));l.hip.rotation.x=q*.82;l.knee.rotation.x=Math.max(0,-q)*1.0;if(l.ankle)l.ankle.rotation.x=-q*.18}
+  if(r.tail)r.tail.rotation.x=wave*.28;
+ }
+ if(f.state==='attack'){
+  if(f.attackType==='l' && f.kind==='tiger'){
+   // Razor: especial felino — agazaparse, abalanzarse y ejecutar dos zarpazos cruzados.
+   const crouch=Math.sin(Math.min(1,p*2.2)*Math.PI/2),slash=Math.sin(Math.max(0,Math.min(1,(p-.28)/.58))*Math.PI);
+   r.pelvis.position.y=1.02-.20*crouch;
+   r.pelvis.rotation.x=.18*crouch;r.torso.rotation.x=-.30*crouch+.12*slash;
+   r.torso.rotation.y=.22*Math.sin(p*Math.PI*2)*slash;
+   r.head.rotation.x=.16*crouch-.20*slash;
+   r.arms.forEach((a,i)=>{const phase=Math.max(0,Math.sin((p*2.15-i*.5)*Math.PI));a.shoulder.rotation.x=-.25-1.65*phase;a.shoulder.rotation.z=a.side*(.20+.28*phase);a.elbow.rotation.x=-.35-1.05*phase;a.wrist.rotation.x=-.35*phase});
+   r.legs.forEach(l=>{l.hip.rotation.x=.55*crouch-(l.side===-1?.42:.18)*slash;l.knee.rotation.x=.85*crouch+.25*slash;if(l.ankle)l.ankle.rotation.x=-.25*crouch});
+   if(r.tail)r.tail.rotation.x=.65*crouch+Math.sin(p*12)*.22;
+  }else if(f.attackType==='l' && f.kind==='gorilla'){
+   // Brutus: especial de fuerza — golpea el pecho, alza ambos brazos y descarga un martillazo.
+   const beat=Math.max(0,Math.sin(p*7*Math.PI))*(p<.42?1:0),slam=Math.sin(Math.max(0,Math.min(1,(p-.48)/.42))*Math.PI);
+   r.pelvis.rotation.x=-.12*slam;r.torso.rotation.x=-.18+.52*slam;r.torso.rotation.z=.08*Math.sin(p*8*Math.PI);
+   r.head.rotation.x=.18*slam;
+   r.arms.forEach(a=>{const lift=p<.44?Math.sin(Math.min(1,p/.44)*Math.PI/2):0;a.shoulder.rotation.x=-.30-1.75*lift+1.95*slam;a.shoulder.rotation.z=a.side*(.42*lift);a.elbow.rotation.x=-.25-1.0*lift-1.05*slam;a.wrist.rotation.x=-.25*slam});
+   r.legs.forEach(l=>{l.hip.rotation.x=-.22*slam+(l.side===-1?.12:-.08);l.knee.rotation.x=.18+.38*slam;if(l.ankle)l.ankle.rotation.x=-.12*slam});
+   if(r.tail)r.tail.rotation.x=.12;
+  }else if(f.attackType==='k'){
+   if(f.kind==='tiger'){
+    // Razor: patada lateral rápida tipo roundhouse; pivota sobre la pierna de apoyo y recoge la rodilla.
+    const kick=Math.sin(Math.max(0,Math.min(1,(p-.28)/.48))*Math.PI);
+    const leg=r.legs.find(x=>x.side===-1)||r.legs[0],support=r.legs.find(x=>x!==leg);
+    leg.hip.rotation.x=-1.72*kick;leg.hip.rotation.z=-.22*kick;
+    leg.knee.rotation.x=.72*kick;leg.ankle.rotation.x=-.32*kick;
+    if(support){support.hip.rotation.x=.18*kick;support.knee.rotation.x=.16*kick}
+    r.pelvis.rotation.y=.24*kick;r.torso.rotation.y=-.28*kick;r.torso.rotation.z=-.18*kick;
+    r.arms.forEach(a=>{a.shoulder.rotation.x=-.48*kick;a.shoulder.rotation.z=a.side*.24*kick;a.elbow.rotation.x=-.45*kick});
+    if(r.tail)r.tail.rotation.x=-.25*kick;
+   }else{
+    // Brutus: patada frontal pesada; eleva la rodilla, empuja la planta y planta el pie con peso.
+    const chamber=Math.sin(Math.min(1,p/.42)*Math.PI/2),thrust=Math.sin(Math.max(0,Math.min(1,(p-.38)/.48))*Math.PI);
+    const leg=r.legs.find(x=>x.side===-1)||r.legs[0],support=r.legs.find(x=>x!==leg);
+    leg.hip.rotation.x=-.72*chamber-1.05*thrust;leg.knee.rotation.x=1.0*chamber-.48*thrust;
+    leg.ankle.rotation.x=-.18*chamber+.20*thrust;
+    if(support){support.hip.rotation.x=.28*thrust;support.knee.rotation.x=.22*thrust}
+    r.pelvis.rotation.x=-.12*thrust;r.torso.rotation.x=-.18*chamber+.20*thrust;
+    r.torso.rotation.y=.12*thrust;
+    r.arms.forEach(a=>{a.shoulder.rotation.x=-.42*thrust;a.shoulder.rotation.z=a.side*.18;a.elbow.rotation.x=-.55*thrust});
+   }
+  }else if(f.attackType==='h'){
+   for(const a of r.arms){a.shoulder.rotation.x=-strike*1.25;a.shoulder.rotation.z=a.side*-.28*strike;a.elbow.rotation.x=-.30*strike}
+   r.torso.rotation.y=.22*strike;r.pelvis.rotation.y=-.12*strike;
+  }else{
+   if(f.kind==='tiger'){
+    // Razor: combinación veloz de jab y cruzado con zarpazo; alterna brazos y rota hombros.
+    const jab=Math.sin(Math.max(0,Math.min(1,(p-.08)/.34))*Math.PI);
+    const cross=Math.sin(Math.max(0,Math.min(1,(p-.43)/.42))*Math.PI);
+    r.arms.forEach((a)=>{const lead=a.side===-1?jab:cross,other=a.side===-1?cross:jab;
+     a.shoulder.rotation.x=-1.42*lead-.92*other;
+     a.shoulder.rotation.z=a.side*(.12+.18*lead-.12*other);
+     a.elbow.rotation.x=-.22*lead-.62*other;
+     a.wrist.rotation.x=-.42*(lead+other);
+    });
+    r.torso.rotation.y=.30*jab-.42*cross;r.torso.rotation.z=-.10*cross;
+    r.pelvis.rotation.y=-.14*cross;r.head.rotation.y=.10*cross;
+   }else{
+    // Brutus: puñetazo de gorila pesado tipo hook; carga el hombro, gira la cadera y descarga el puño.
+    const load=Math.sin(Math.min(1,p/.38)*Math.PI/2),hook=Math.sin(Math.max(0,Math.min(1,(p-.30)/.52))*Math.PI);
+    const arm=r.arms.find(x=>x.side===-1)||r.arms[0],rear=r.arms.find(x=>x!==arm);
+    arm.shoulder.rotation.x=-.35-1.18*load-1.10*hook;
+    arm.shoulder.rotation.z=-.42*load-.32*hook;arm.elbow.rotation.x=-1.05*load-.25*hook;
+    if(rear){rear.shoulder.rotation.x=-.48*hook;rear.shoulder.rotation.z=.20*hook;rear.elbow.rotation.x=-.55*hook}
+    r.pelvis.rotation.y=-.28*load+.34*hook;r.torso.rotation.y=.38*load-.52*hook;
+    r.torso.rotation.x=-.12*load+.18*hook;r.head.rotation.y=.14*hook;
+   }
+  }
+ }
+ if(f.state==='hit'){r.torso.rotation.x=.28;r.head.rotation.x=.18;for(const a of r.arms)a.shoulder.rotation.x=-.45}
+ if(f.state==='dodge'){r.pelvis.rotation.z=.42;r.torso.rotation.z=-.28;for(const l of r.legs)l.hip.rotation.x=-.35}
+ if(f.state==='jump'){r.torso.rotation.x=-.15;for(const a of r.arms)a.shoulder.rotation.x=-.65;for(const l of r.legs){l.hip.rotation.x=-.55;l.knee.rotation.x=.45;if(l.ankle)l.ankle.rotation.x=-.18}}
+ if(f.state==='fall'){r.pelvis.rotation.z=1.25;r.torso.rotation.z=.45;for(const a of r.arms)a.shoulder.rotation.x=-.8;for(const l of r.legs){l.hip.rotation.x=.75;l.knee.rotation.x=.65;if(l.ankle)l.ankle.rotation.x=.12}}
+}
+
+let loadedModels=0,failedModels=0;
+const fighters=[
+ {kind:'werewolf',displayName:'FENRIR',style:{color:'#777d83',clothes:'none',hat:'none',gloves:'none'},x:-2.85,hp:100,dir:1,model:null,vy:0,attack:0,attackType:"j",hitDone:false,cool:0,stun:0,baseScale:3.0,state:'',stateTime:0,dodge:0,mixer:null,actions:{},bones:[],parts:[],homeY:0},
+ {kind:'wolfqueen',displayName:'LUNA',style:{color:'#9a9da5',clothes:'none',hat:'none',gloves:'none'},x:2.85,hp:100,dir:-1,model:null,vy:0,attack:0,attackType:"j",hitDone:false,cool:0,stun:0,baseScale:3.0,state:'',stateTime:0,dodge:0,mixer:null,actions:{},bones:[],parts:[],homeY:0}
+];
+function makeShadow(){let m=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42}));m.rotation.x=-Math.PI/2;m.position.y=.16;m.scale.set(1.2,.55,1);scene.add(m);return m}
+fighters.forEach(f=>{f.group=new THREE.Group();f.group.position.set(f.x,0,0);scene.add(f.group);f.shadow=makeShadow();f.shadow.position.x=f.x;});
+function classifyClip(name){let n=name.toLowerCase();if(/idle|stand|breath/.test(n))return'idle';if(/run|walk|locomotion/.test(n))return'run';if(/jump|leap/.test(n))return'jump';if(/attack|punch|kick|bite|claw/.test(n))return'attack';if(/hit|hurt|damage/.test(n))return'hit';if(/fall|death|die|knock/.test(n))return'fall';if(/dodge|roll|evade/.test(n))return'dodge';return null}
+function actionKeyFor(f,state){
+ if(state==='attack'){
+  if(f.attackType==='k'&&f.actions.kick)return 'kick';
+  if(f.attackType==='h'&&f.actions.push)return 'push';
+  if(f.attackType==='l'&&f.actions.combo)return 'combo';
+  return 'attack';
+ }
+ return state;
+}
+function setState(f,state,duration=.38){
+ if(f.state===state)return;
+ f.state=state;f.stateTime=duration;
+ if(f.mixer){
+  const wanted=actionKeyFor(f,state),chosen=f.actions[wanted]||f.actions[state];
+  if(chosen){
+   for(const a of Object.values(f.actions)){if(a!==chosen)a.fadeOut(.10)}
+   chosen.reset().fadeIn(.10).play();
+   chosen.setLoop(state==='idle'||state==='run'?THREE.LoopRepeat:THREE.LoopOnce,1);
+   chosen.clampWhenFinished=!(state==='idle'||state==='run');
+  }
+ }
+}
+
+// Biblioteca gratuita CC0: 35 animaciones humanoides (puños, golpes recibidos, salto, carrera, caída y más).
+// Se descarga desde Hugging Face en el navegador; no requiere cuenta ni pago.
+let humanoidPack=null;
+function classifyHumanClip(name){
+ const n=name.toLowerCase().replace(/[ _-]+/g,'');
+ if(/idle|standing|breath/.test(n))return'idle';
+ if(/run|walk|sprint|locomotion/.test(n))return'run';
+ if(/jump|leap/.test(n))return'jump';
+ if(/kick/.test(n))return'kick';
+ if(/push|shove/.test(n))return'push';
+ if(/combo/.test(n))return'combo';
+ if(/punch|jab|cross|hook|attack|strike/.test(n))return'attack';
+ if(/hit|hurt|react|damage/.test(n))return'hit';
+ if(/death|dead|fall|knockdown/.test(n))return'fall';
+ if(/dodge|roll|evade/.test(n))return'dodge';
+ return null;
+}
+async function loadHumanoidPack(){
+ try{
+  status.textContent='Descargando biblioteca de animaciones de combate CC0…';
+  const url='https://huggingface.co/datasets/Kinemiq/free-game-animations/resolve/main/KinemIQ_Free_Animations_CC0_GLB.zip?download=true';
+  const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);
+  const zip=await JSZip.loadAsync(await response.arrayBuffer());
+  const names=Object.keys(zip.files).filter(n=>n.toLowerCase().endsWith('.glb')&&!zip.files[n].dir);
+  if(!names.length)throw new Error('El paquete no contiene archivos GLB');
+  const parsed=[];
+  for(const name of names){
+   try{const data=await zip.file(name).async('arraybuffer');const gltf=await loader.parseAsync(data,'');parsed.push({name,gltf});}
+   catch(e){console.warn('No se pudo leer clip',name,e)}
+  }
+  const candidate=parsed.find(x=>/mannequin|character|avatar|fighter/i.test(x.name)&&(()=>{let ok=false;x.gltf.scene.traverse(o=>{if(o.isSkinnedMesh)ok=true});return ok})())
+   ||parsed.find(x=>{let ok=false;x.gltf.scene.traverse(o=>{if(o.isSkinnedMesh)ok=true});return ok});
+  if(!candidate)throw new Error('No se encontró el personaje humanoide riggeado');
+  const clips=[];for(const item of parsed){for(const clip of (item.gltf.animations||[])){if(clip.tracks&&clip.tracks.length){clip.name=(clip.name||'')+' '+item.name.split('/').pop();clips.push(clip)}}}
+  if(candidate.gltf.animations)clips.push(...candidate.gltf.animations);
+  if(!clips.length)throw new Error('No se encontraron clips de animación');
+  humanoidPack={scene:candidate.gltf.scene,clips};
+  console.info('Biblioteca CC0 cargada:',names.length,'GLB,',clips.length,'clips');
+  return true;
+ }catch(e){console.warn('La biblioteca de animaciones humanoides no pudo cargarse; se usarán los modelos de respaldo.',e);status.textContent='No se pudo descargar la biblioteca CC0; cargando luchadores alternativos…';return false}
+}
+function addAnimalHead(model,f,originalHeight){
+ const tiger=f.kind==='tiger',g=new THREE.Group();g.name='AnimalHead_'+f.kind;
+ const fur=new THREE.MeshStandardMaterial({color:tiger?0xc8752c:0x292b2d,roughness:.9});
+ const pale=new THREE.MeshStandardMaterial({color:tiger?0xe8d7b9:0x56504a,roughness:.92});
+ const dark=new THREE.MeshStandardMaterial({color:tiger?0x201915:0x111416,roughness:.9});
+ const eye=new THREE.MeshStandardMaterial({color:tiger?0xd6a22c:0x9a7547,roughness:.35});
+ const unit=originalHeight;
+ function orb(mat,x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m}
+ const cy=unit*.84, r=unit*(tiger?.105:.135);
+ orb(fur,0,cy,0,r*1.15,r*1.22,r);
+ orb(pale,0,cy-unit*.045,unit*.075,r*.85,r*.48,r*.72);
+ if(tiger){
+  for(const x of [-1,1]){orb(fur,x*r*.9,cy+r*.95,0,r*.48,r*.55,r*.42);orb(dark,x*r*.9,cy+r*1.04,unit*.018,r*.22,r*.27,r*.2);orb(eye,x*r*.48,cy+unit*.006,unit*.083,r*.12,r*.12,r*.08)}
+  orb(pale,0,cy-unit*.08,unit*.12,r*.62,r*.35,r*.55);orb(dark,0,cy-unit*.035,unit*.19,r*.18,r*.12,r*.12);
+  for(let i=-2;i<=2;i++){const stripe=orb(dark,i*r*.30,cy+r*.62,unit*.02,r*.045,r*.27,r*.045);stripe.rotation.z=i*.08}
+ }else{
+  for(const x of [-1,1]){orb(fur,x*r*.92,cy+r*.92,0,r*.52,r*.60,r*.44);orb(dark,x*r*.92,cy+r*1.02,unit*.02,r*.28,r*.32,r*.23);orb(eye,x*r*.43,cy+unit*.015,unit*.09,r*.10,r*.10,r*.07)}
+  orb(dark,0,cy-unit*.10,unit*.105,r*.78,r*.52,r*.48);orb(pale,0,cy-unit*.22,unit*.12,r*.45,r*.19,r*.30);
+ }
+ model.add(g);
+}
+async function loadHumanoidFighter(f){
+ const model=cloneSkeleton(humanoidPack.scene);
+ const originalBox=new THREE.Box3().setFromObject(model),originalSize=originalBox.getSize(new THREE.Vector3());
+ const originalHeight=Math.max(.1,originalSize.y);
+ model.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const tint=f.kind==='tiger'?0xb56d32:0x35383a;const mats=(Array.isArray(o.material)?o.material:[o.material]).map(src=>{const mat=src.clone();if(mat.color)mat.color.setHex(tint);mat.roughness=.86;mat.metalness=0;return mat});o.material=Array.isArray(o.material)?mats:mats[0];}}
+  if(o.isBone){const n=o.name.toLowerCase();f.bones.push({bone:o,name:n,base:o.rotation.clone()})}
+ });
+ const scale=3.05/originalHeight;model.scale.setScalar(scale);
+ const center=originalBox.getCenter(new THREE.Vector3());model.position.sub(center);model.position.y+=originalHeight*scale/2;
+ addAnimalHead(model,f,originalHeight);
+ f.model=model;f.group.add(model);f.group.rotation.y=f.dir>0?Math.PI/2:-Math.PI/2;
+ f.mixer=new THREE.AnimationMixer(model);
+ const byKey={};
+ for(const clip of humanoidPack.clips){const key=classifyHumanClip(clip.name);if(key&&!byKey[key])byKey[key]=clip}
+ for(const [key,clip] of Object.entries(byKey))f.actions[key]=f.mixer.clipAction(clip);
+ // Aliases para controles que no tienen un clip dedicado en el paquete.
+ if(!f.actions.combo&&f.actions.attack)f.actions.combo=f.actions.attack;
+ if(!f.actions.push&&f.actions.attack)f.actions.push=f.actions.attack;
+ f.hasRig=f.bones.length>0;f.restRotation=model.rotation.clone();f.restScale=model.scale.clone();f.restPosition=model.position.clone();
+ status.textContent='Luchador '+(f.kind==='tiger'?'Tigre':'Gorila')+' preparado con animaciones humanoides CC0';
+}
+async function loadFighter(f){
+ try{
+  if(!humanoidPack)throw new Error('No se pudo descargar el paquete de animaciones CC0');
+  await loadHumanoidFighter(f);
+  loadedModels++;
+  status.textContent='Luchador '+(f.kind==='tiger'?'Tigre':'Gorila')+' con esqueleto humanoide y clips CC0';
+ }catch(e){
+  failedModels++;console.warn('Se activa el luchador humanoide articulado para '+f.kind,e);
+  const fallback=createFallbackAnimal(f.kind);f.model=fallback;f.rig=fallback.userData.rig;
+  f.group.add(fallback);f.group.rotation.y=f.dir>0?Math.PI/2:-Math.PI/2;
+  f.restRotation=fallback.rotation.clone();f.restScale=fallback.scale.clone();f.restPosition=fallback.position.clone();
+  f.hasRig=true;loadedModels++;
+  status.textContent=(f.kind==='tiger'?'Tigre':'Gorila')+' humanoide articulado listo ('+loadedModels+'/2)';
+ }
+}
+// La arena queda disponible aunque el servidor externo tarde o no responda.
+setupCustomizer();updateHudNames();
+const startButton=document.getElementById('start');
+startButton.disabled=false;startButton.textContent='ENTRAR A LA ARENA';
+status.textContent='Selecciona tus luchadores y entra a la arena';
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=false))});
+let active=false,shake=0,elapsed=0;
+function impactEffect(x,y,z,power=1){
+ const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ const mat=new THREE.MeshBasicMaterial({color:0xffd18a,transparent:true,opacity:.95});
+ for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.035,8,6),mat.clone());const a=i/9*Math.PI*2;m.position.set(Math.cos(a)*.16,Math.sin(a)*.16,0);m.userData.v=new THREE.Vector3(Math.cos(a),Math.sin(a),(.3+Math.random())*.45).multiplyScalar(power*2.2);g.add(m)}
+ g.userData.life=.34;effects.push(g);
+}
+const effects=[];
+function attack(a,b,type){
+ if(a.cool>0||a.stun>0||a.dodge>0||a.attack>0)return;
+ a.attackType=type;a.hitDone=false;
+ const durations={j:34,k:48,l:58,h:42};a.attack=durations[type]||34;a.cool=type==='l'?86:type==='k'?52:34;
+ setState(a,'attack',a.attack/60);
+}
+function showAbility(name){
+ const el=document.getElementById('abilityNotice');if(!el)return;
+ el.textContent=name;el.style.opacity='1';clearTimeout(showAbility.timer);
+ showAbility.timer=setTimeout(()=>{el.style.opacity='0'},1450);
+}
+function shockwaveEffect(x,z){
+ const mat=new THREE.MeshBasicMaterial({color:0xe8b86c,transparent:true,opacity:.9,side:THREE.DoubleSide});
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.45,.68,64),mat);ring.rotation.x=-Math.PI/2;ring.position.set(x,.18,z);scene.add(ring);
+ ring.userData.wave=true;ring.userData.life=.58;effects.push(ring);
+}
+function resolveStrike(a,b){
+ const type=a.attackType||'j',dist=Math.abs(a.x-b.x),tiger=a.kind==='tiger';
+ const ranges={j:2.25,k:2.55,l:tiger?3.65:4.15,h:2.5};if(dist>(ranges[type]||2.2))return;
+ // Se conserva la reducción global del 30% para todos los ataques.
+ const baseDamage={j:8,k:13,l:20,h:10}[type]||8;
+ const damage=baseDamage*0.70;
+ if(type==='l'&&tiger){
+  // RAZOR: Salto del cazador. Avance veloz y dos zarpazos consecutivos.
+  a.x+=a.dir*.62;b.hp=Math.max(0,b.hp-damage);b.stun=54;b.x+=a.dir*1.18;b.vy=1.45;
+  impactEffect((a.x+b.x)*.5,1.48,.28,1.25);impactEffect((a.x+b.x)*.5,1.12,.30,1.05);
+  showAbility('RAZOR · SALTO DEL CAZADOR');shake=.38;
+ }else if(type==='l'){
+  // BRUTUS: Terremoto del titán. Onda expansiva, derribo y retroceso pesado.
+  b.hp=Math.max(0,b.hp-damage);b.stun=82;b.x+=a.dir*2.15;b.vy=1.0;
+  shockwaveEffect(a.x+a.dir*.85,0);impactEffect(a.x+a.dir*.85,.45,.15,1.9);
+  showAbility((a.displayName||'LUCHADOR')+' · ATAQUE ESPECIAL');shake=.62;
+ }else{
+  b.hp=Math.max(0,b.hp-damage);b.stun=type==='h'?32:25;
+  const push={j:.48,k:.72,h:1.48}[type]||.5;b.x+=a.dir*push;
+  b.vy=type==='k'?.95:type==='h'?.35:.65;
+  impactEffect((a.x+b.x)*.5,1.35,.25,1);
+  shake=type==='h'?.22:.14;
+ }
+ setState(b,b.hp<=0?'fall':'hit',b.hp<=0?3:.55);
+}
+function dodge(f){if(f.cool>0||f.stun>0||f.dodge>0)return;f.dodge=27;f.cool=38;setState(f,'dodge',.42);f.x+=f.dir*-1.05;}
+function setBars(){document.getElementById('hp1').style.width=fighters[0].hp+'%';document.getElementById('hp2').style.width=fighters[1].hp+'%'}
+function finish(win){active=false;if(tournament.host&&tournament.currentMatch){completeTournamentMatch(win);return}let o=document.getElementById('overlay');o.style.display='flex';o.innerHTML=`<div class="panel"><h2>${win?'¡VICTORIA!':'DERROTA'}</h2><p>${win?fighters[0].displayName+' domina la arena.':fighters[1].displayName+' ha conquistado la arena.'}</p><button id="again">VOLVER A COMBATIR</button></div>`;document.getElementById('again').onclick=reset}
+function reset(){
+ fighters.forEach((f,i)=>{
+  f.x=i===0?-2.85:2.85;f.dir=i===0?1:-1;f.hp=100;f.vy=0;
+  f.cool=f.attack=f.stun=f.dodge=0;f.hitDone=false;f.attackType='j';
+  f.group.position.set(f.x,0,0);
+  f.group.rotation.set(0,f.dir>0?Math.PI/2:-Math.PI/2,0);
+  if(f.model){
+   if(f.restRotation)f.model.rotation.copy(f.restRotation);else f.model.rotation.set(0,0,0);
+   if(f.restPosition)f.model.position.copy(f.restPosition);else f.model.position.set(0,0,0);
+   if(f.restScale)f.model.scale.copy(f.restScale);
+  }
+  f.state='';
+  setState(f,'idle',999);
+ });
+ setBars();active=true;document.getElementById('overlay').style.display='none';
+}
+document.getElementById('start').onclick=async()=>{
+ const button=document.getElementById('start');
+ button.disabled=true;button.textContent='PREPARANDO ARENA…';
+ try{
+  const selections=[document.getElementById('pick1').value,document.getElementById('pick2').value];
+  for(let i=0;i<selections.length;i++){
+   const kind=selections[i],f=fighters[i],entry=characterRoster.find(c=>c.id===kind);
+   if(!entry)throw new Error('No se encontró el personaje seleccionado');
+   if(f.kind!==kind||!f.model){
+    f.displayName=entry.name;
+    f.style={color:entry.color,clothes:'none',hat:'none',gloves:'none'};
+    try{
+     await rebuildCharacter(f,kind);
+    }catch(loadError){
+     console.warn('No se pudo descargar '+entry.label+'; se usará un modelo local alternativo.',loadError);
+     if(f.model){f.group.remove(f.model);f.model=null;}
+     const fallback=createFallbackAnimal(kind);
+     f.model=fallback;f.rig=fallback.userData.rig;f.hasRig=!!f.rig;
+     f.group.add(fallback);
+     f.group.rotation.y=f.dir>0?Math.PI/2:-Math.PI/2;
+     f.restRotation=fallback.rotation.clone();
+     f.restScale=fallback.scale.clone();
+     f.restPosition=fallback.position.clone();
+     f.useExternalAnimations=false;
+     status.textContent=entry.label+' · modelo local alternativo (servidor externo no disponible)';
+    }
+   }
+  }
+  updateHudNames();reset();
+ }catch(err){
+  console.error('No se pudo iniciar la arena:',err);
+  status.textContent='Error al iniciar: '+(err.message||'revisa la selección');
+ }finally{
+  button.disabled=false;button.textContent='ENTRAR A LA ARENA';
+ }
+};
+
+// ===== MULTIJUGADOR: salas PeerJS + torneo eliminatorio (hasta 20 participantes) =====
+const tournament={peer:null,host:false,client:false,code:'',connections:new Map(),players:[],me:null,rounds:[],roundIndex:0,matchIndex:0,currentMatch:null,activeMatch:false,networkInput:[{},{}],lastSync:0,clientSpectating:false,finished:false,quiz:{nextAt:0,current:null,seq:0,freezeUntil:[0,0]},clientFreezeUntil:0};
+const mpUI=document.getElementById('tournamentUI'),mpStatus=document.getElementById('mpStatus'),mpList=document.getElementById('mpPlayers'),mpBracket=document.getElementById('mpBracket'),mpCode=document.getElementById('mpCode');
+const mpName=document.getElementById('mpName'),mpSpecies=document.getElementById('mpSpecies'),mpRoom=document.getElementById('mpRoom');
+characterRoster.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label+' · '+c.name;mpSpecies.appendChild(o)});
+function mpSay(t){if(mpStatus)mpStatus.textContent=t;const live=document.getElementById('mpLiveStatus');if(live)live.textContent=t;status.textContent=t}
+const algebraQuestions=[
+ {q:'¿Cuáles son términos semejantes?',o:['3x y 8x','3x y 3y','x² y x','4a y 4b'],a:0},
+ {q:'Reduce: 5x + 2x',o:['7x','7x²','10x','3x'],a:0},
+ {q:'¿Cuál es el coeficiente de −9a?',o:['9','−9','a','−1'],a:1},
+ {q:'Reduce: 4m − 7m',o:['11m','3m','−3m','−3m²'],a:2},
+ {q:'¿Qué término NO es semejante a 6y?',o:['2y','−y','y²','10y'],a:2},
+ {q:'Reduce: 3a + 5a − 2a',o:['6a','10a','6a²','−4a'],a:0},
+ {q:'¿Qué parte literal tiene −12x²?',o:['−12','x','x²','12x'],a:2},
+ {q:'Suma: 7p + (−3p)',o:['10p','4p','−4p','4p²'],a:1},
+ {q:'¿Son semejantes 2ab y −5ab?',o:['Sí','No','Solo si a= b','Solo si son positivos'],a:0},
+ {q:'Reduce: 8z − 3z + z',o:['6z','12z','6z²','4z'],a:0},
+ {q:'¿Qué términos son semejantes a 4x²?',o:['9x','−2x²','4x³','2xy'],a:1},
+ {q:'Reduce: −6n − 2n',o:['−8n','−4n','8n','−8n²'],a:0},
+ {q:'En 15xy, el coeficiente es…',o:['xy','15','15x','y'],a:1},
+ {q:'Reduce: 2b + 4c + 3b',o:['9bc','5b + 4c','9b + 4c','5bc'],a:1},
+ {q:'¿Qué pareja NO es semejante?',o:['2a, 7a','3xy, −xy','5m², m²','4x, 4x²'],a:3},
+ {q:'Reduce: 9r − 4r − 2r',o:['3r','7r','3r²','15r'],a:0}
+];
+function mpHideQuiz(){const el=document.getElementById('algebraQuiz');if(el)el.style.display='none'}
+function mpShowQuiz(q){
+ const el=document.getElementById('algebraQuiz');if(!el)return;
+ document.getElementById('quizQuestion').textContent=q.q;
+ document.getElementById('quizFeedback').textContent='¡El primero que responda correctamente congela a su rival 3 segundos!';
+ const opts=document.getElementById('quizOptions');opts.innerHTML='';
+ q.o.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(!tournament.client||!tournament.hostConn)return;mpSend(tournament.hostConn,{type:'quiz-answer',qid:q.id,choice:i});document.getElementById('quizFeedback').textContent='Respuesta enviada…';};opts.appendChild(b)});
+ document.getElementById('quizClock').textContent='RETO RELÁMPAGO · 5 SEGUNDOS ENTRE PREGUNTAS';
+ el.style.display='block';
+}
+function mpStartQuizRound(){tournament.quiz={nextAt:performance.now()+5000,current:null,seq:0,freezeUntil:[0,0]};tournament.clientFreezeUntil=0;mpHideQuiz()}
+function mpSendToPlayer(playerId,msg){const c=tournament.connections.get(playerId);if(c)mpSend(c,msg)}
+function mpLaunchQuiz(now){
+ const q=algebraQuestions[Math.floor(Math.random()*algebraQuestions.length)];
+ const current={id:++tournament.quiz.seq,q:q.q,o:q.o,a:q.a,expiresAt:now+4700};
+ tournament.quiz.current=current;tournament.quiz.nextAt=now+5000;
+ const m=tournament.currentMatch;if(!m)return;
+ const packet={type:'quiz-question',id:current.id,q:current.q,o:current.o};
+ mpSendToPlayer(m.a.id,packet);mpSendToPlayer(m.b.id,packet);
+}
+function mpResolveQuizAnswer(connPeer,msg){
+ const current=tournament.quiz.current,m=tournament.currentMatch;
+ if(!current||!m||msg.qid!==current.id||performance.now()>current.expiresAt)return;
+ const slot=m.a.id===connPeer?0:m.b.id===connPeer?1:-1;
+ if(slot<0)return;
+ if(Number(msg.choice)!==current.a){mpSendToPlayer(connPeer,{type:'quiz-wrong',qid:current.id});return;}
+ const now=performance.now();
+ if(tournament.quiz.freezeUntil[slot]>now)return;
+ const opponent=1-slot;
+ tournament.quiz.freezeUntil[opponent]=now+3000;
+ fighters[opponent].quizFrozenUntil=now+3000;
+ const winner=slot===0?m.a:m.b,loser=opponent===0?m.a:m.b;
+ const result={type:'quiz-result',winner:winner.name,loser:loser.name,loserId:loser.id,seconds:3};
+ mpSendToPlayer(m.a.id,result);mpSendToPlayer(m.b.id,result);
+ mpSay('⚡ '+winner.name+' respondió primero: '+loser.name+' queda congelado 3 segundos.');
+ current.resolved=true;
+}
+
+function mpPeerLib(){return import('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm').then(m=>m.Peer||m.default?.Peer||m.default)}
+function mpRenderPlayers(){if(!mpList)return;mpList.innerHTML=tournament.players.map((p,i)=>`<div>${String(i+1).padStart(2,'0')}. <b>${escapeMP(p.name)}</b> — ${escapeMP(characterRoster.find(c=>c.id===p.species)?.label||'Luchador')} ${p.connected?'🟢':'⚪'}</div>`).join('')||'Esperando participantes…';const count=tournament.players.length;const countEl=document.getElementById('mpCount');if(countEl)countEl.textContent=count+' / 20 participantes';}
+function escapeMP(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mpSend(conn,msg){try{if(conn&&conn.open)conn.send(msg)}catch(e){console.warn('No se pudo enviar paquete',e)}}
+function mpBroadcast(msg){for(const c of tournament.connections.values())mpSend(c,msg)}
+function mpLobby(){mpBroadcast({type:'lobby',players:tournament.players.map(({id,name,species,connected})=>({id,name,species,connected})),count:tournament.players.length})}
+function mpConnectHost(conn){conn.on('open',()=>{});conn.on('data',msg=>{
+ if(!msg||typeof msg!=='object')return;
+ if(msg.type==='join'){
+  if(tournament.players.length>=20&&!tournament.players.some(p=>p.id===conn.peer)){mpSend(conn,{type:'reject',reason:'La sala ya llegó a 20 participantes.'});conn.close();return}
+  let pl=tournament.players.find(p=>p.id===conn.peer);
+  if(!pl){pl={id:conn.peer,name:String(msg.name||'Jugador').slice(0,18),species:characterRoster.some(c=>c.id===msg.species)?msg.species:'werewolf',connected:true};tournament.players.push(pl)}else{pl.connected=true;pl.name=String(msg.name||pl.name).slice(0,18);pl.species=msg.species||pl.species}
+  tournament.connections.set(conn.peer,conn);mpSend(conn,{type:'welcome',id:conn.peer,code:tournament.code,host:true});mpLobby();mpRenderPlayers();mpSay('Participante conectado: '+pl.name);
+ }else if(msg.type==='quiz-answer'){mpResolveQuizAnswer(conn.peer,msg);
+ }else if(msg.type==='input'){
+  const m=tournament.currentMatch;if(!m)return;
+  const slot=m.a.id===conn.peer?0:m.b.id===conn.peer?1:-1;if(slot<0)return;
+  const k=String(msg.key||'');if(['a','d','w','s','j','k','l','h'].includes(k))tournament.networkInput[slot][k]=!!msg.down;
+ }
+ });
+ conn.on('close',()=>{const pl=tournament.players.find(p=>p.id===conn.peer);if(pl)pl.connected=false;tournament.connections.delete(conn.peer);mpLobby();mpRenderPlayers()});
+ conn.on('error',e=>console.warn('Peer connection error',e));
+}
+async function mpCreateRoom(){
+ try{mpSay('Conectando con el servicio gratuito de salas…');const Peer=await mpPeerLib();const code='IM3-'+Math.random().toString(36).slice(2,8).toUpperCase();const peer=new Peer(code,{debug:1});tournament.peer=peer;tournament.host=true;tournament.code=code;
+ peer.on('open',id=>{tournament.code=id;mpCode.textContent=id;const link=location.href.split('?')[0]+'?room='+encodeURIComponent(id);document.getElementById('mpInvite').value=link;document.getElementById('mpQR').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(link);document.getElementById('mpHostPanel').style.display='block';document.getElementById('mpEntryPanel').style.display='none';mpSay('Sala creada. Comparte el código o el QR.');});
+ peer.on('connection',mpConnectHost);peer.on('error',e=>{mpSay('Error de conexión: '+(e.type||e.message||'PeerJS'));console.error(e)});
+ }catch(e){mpSay('No se pudo crear la sala. Abre el juego desde una dirección web HTTPS y revisa tu conexión.');console.error(e)}
+}
+async function mpJoinRoom(code){
+ const name=(mpName.value.trim()||'Jugador').slice(0,18),species=mpSpecies.value;
+ if(!code){mpSay('Escribe el código de la sala.');return}
+ try{mpSay('Conectando a la sala '+code+'…');const Peer=await mpPeerLib();const peer=new Peer();tournament.peer=peer;tournament.client=true;tournament.code=code;
+ peer.on('open',()=>{const conn=peer.connect(code,{reliable:true,metadata:{name,species}});tournament.hostConn=conn;conn.on('open',()=>mpSend(conn,{type:'join',name,species}));conn.on('data',async msg=>{
+  if(msg.type==='reject'){mpSay(msg.reason);return}
+  if(msg.type==='welcome'){tournament.me=msg.id;mpUI.style.display='none';document.getElementById('networkHud').style.display='block';mpSay('Conectado. Espera a que el organizador inicie el torneo.');}
+  if(msg.type==='lobby'){document.getElementById('networkHud').style.display='block';mpUI.style.display='none';mpSay('En sala: '+msg.count+' / 20 participantes. Esperando el torneo…')}
+  if(msg.type==='fight-start'){
+   tournament.clientSpectating=true;active=false;document.getElementById('overlay').style.display='none';
+   const mySlot=msg.a.id===tournament.me?0:msg.b.id===tournament.me?1:-1;
+   mpSay(mySlot>=0?'¡ES TU COMBATE! Usa los botones para luchar.':'Combate en curso: '+msg.a.name+' vs '+msg.b.name);
+   document.getElementById('mpControls').style.display=mySlot>=0?'grid':'none';
+   try{for(let i=0;i<2;i++){const d=i===0?msg.a:msg.b;const f=fighters[i];f.displayName=d.name;f.style={color:characterRoster.find(c=>c.id===d.species)?.color||'#777d83',clothes:'none',hat:'none',gloves:'none'};await rebuildCharacter(f,d.species)}}catch(e){console.warn('No se pudo cargar modelo de espectador',e)}
+  }
+  if(msg.type==='quiz-question'){mpShowQuiz(msg)}
+  if(msg.type==='quiz-wrong'){if(document.getElementById('quizFeedback'))document.getElementById('quizFeedback').textContent='Esa no es la respuesta. ¡Intenta otra vez!'}
+  if(msg.type==='quiz-result'){
+   mpHideQuiz();
+   if(msg.loserId===tournament.me){tournament.clientFreezeUntil=performance.now()+msg.seconds*1000;document.getElementById('networkHud').classList.add('quiz-frozen')}
+   mpSay('⚡ '+msg.winner+' ganó el reto: '+msg.loser+' queda congelado 3 segundos.');
+  }
+  if(msg.type==='snapshot'){
+   tournament.clientSpectating=true;
+   for(let i=0;i<2;i++){const d=msg.fighters[i],f=fighters[i];if(!d)continue;f.x=d.x;f.hp=d.hp;f.group.position.set(d.x,d.y,0);f.group.rotation.y=d.ry;if(f.model){f.model.rotation.set(d.rx,d.rz,d.rmy);if(d.state)setState(f,d.state,.2)}}
+   setBars();
+  }
+  if(msg.type==='bracket'){const b=document.getElementById('mpBracketLive');if(b)b.textContent=msg.text;}
+  if(msg.type==='match-end'){document.getElementById('mpControls').style.display='none';mpSay(msg.text);}
+  if(msg.type==='champion'){document.getElementById('mpControls').style.display='none';mpSay('🏆 CAMPEÓN: '+msg.name+' · ¡TORNEO FINALIZADO!')}
+  if(msg.type==='round'){mpSay(msg.text)}
+ });conn.on('error',e=>mpSay('No se pudo conectar: '+(e.type||e.message)));});
+ peer.on('error',e=>mpSay('No se pudo encontrar la sala. Verifica el código y que el organizador siga conectado.'));
+ }catch(e){mpSay('Error al unirse: '+(e.message||e))}
+}
+function mpNewRound(players,label){const r={label,matches:[],byes:[]};for(let i=0;i<players.length;i+=2){if(i+1<players.length)r.matches.push({a:players[i],b:players[i+1],winner:null});else r.byes.push(players[i])}return r}
+function mpBracketText(){let out='CUADRO DE ELIMINACIÓN\n';tournament.rounds.forEach((r,ri)=>{out+='\n'+r.label+'\n';r.matches.forEach((m,i)=>out+=(i+1)+'. '+m.a.name+' vs '+m.b.name+' → '+(m.winner?m.winner.name:'Pendiente')+'\n');if(r.byes.length)out+='Pasan directamente: '+r.byes.map(p=>p.name).join(', ')+'\n'});mpBracket.textContent=out;const live=document.getElementById('mpBracketLive');if(live)live.textContent=out;if(tournament.host)mpBroadcast({type:'bracket',text:out});}
+function mpStartTournament(){if(!tournament.host)return;if(tournament.players.length<2){mpSay('Necesitas al menos 2 participantes.');return}tournament.rounds=[mpNewRound([...tournament.players],'Ronda inicial')];tournament.roundIndex=0;tournament.matchIndex=0;tournament.finished=false;mpBracketText();mpUI.style.display='none';document.getElementById('mpBracketLive').style.display='block';mpNextMatch()}
+async function mpNextMatch(){
+ const round=tournament.rounds[tournament.roundIndex];if(!round)return;
+ if(tournament.matchIndex>=round.matches.length){const winners=round.byes.concat(round.matches.map(m=>m.winner).filter(Boolean));if(winners.length===1){tournament.finished=true;const champ=winners[0];mpBroadcast({type:'champion',name:champ.name});mpSay('🏆 CAMPEÓN: '+champ.name);document.getElementById('overlay').style.display='flex';document.getElementById('overlay').innerHTML='<div class="panel"><h2>🏆 CAMPEÓN</h2><p>'+escapeMP(champ.name)+' gana INSTINTO MORTAL 3D.</p><button onclick="location.reload()">NUEVO TORNEO</button></div>';return}
+  tournament.roundIndex++;tournament.matchIndex=0;tournament.rounds.push(mpNewRound(winners,'Ronda '+(tournament.roundIndex+1)));mpBracketText();
+  }
+ const r=tournament.rounds[tournament.roundIndex];const m=r.matches[tournament.matchIndex];if(!m){mpNextMatch();return}
+ tournament.currentMatch=m;tournament.networkInput=[{},{}];tournament.activeMatch=true;tournament.finished=false;mpStartQuizRound();
+ for(let i=0;i<2;i++){const pl=i===0?m.a:m.b,f=fighters[i];f.displayName=pl.name;f.style={color:characterRoster.find(c=>c.id===pl.species)?.color||'#777d83',clothes:'none',hat:'none',gloves:'none'};try{await rebuildCharacter(f,pl.species)}catch(e){const fb=createFallbackAnimal(pl.species);f.model=fb;f.rig=fb.userData.rig;f.group.add(fb);f.hasRig=true;f.restRotation=fb.rotation.clone();f.restScale=fb.scale.clone();f.restPosition=fb.position.clone()}}
+  updateHudNames();reset();const packet={type:'fight-start',round:r.label,number:tournament.matchIndex+1,a:{id:m.a.id,name:m.a.name,species:m.a.species},b:{id:m.b.id,name:m.b.name,species:m.b.species}};mpBroadcast(packet);mpSay('Combate: '+m.a.name+' vs '+m.b.name);mpBracketText();
+}
+function completeTournamentMatch(win){if(!tournament.currentMatch||tournament.finished)return;tournament.activeMatch=false;mpHideQuiz();active=false;const m=tournament.currentMatch;m.winner=win?m.a:m.b;const loser=win?m.b:m.a;const text='Ganador: '+m.winner.name+' · Eliminado: '+loser.name;mpBroadcast({type:'match-end',text});mpSay(text);tournament.matchIndex++;tournament.currentMatch=null;mpBracketText();setTimeout(()=>mpNextMatch(),2300)}
+function mpSendInput(key,down){if(!tournament.client||!tournament.hostConn)return;if(performance.now()<tournament.clientFreezeUntil)return;const m={type:'input',key,down};mpSend(tournament.hostConn,m)}
+// Control táctil y teclado para el participante que está peleando.
+const controlKeys=['a','d','w','s','j','k','l','h'];document.querySelectorAll('[data-mp]').forEach(btn=>{const key=btn.dataset.mp;const down=e=>{e.preventDefault();mpSendInput(key,true)},up=e=>{e.preventDefault();mpSendInput(key,false)};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
+window.addEventListener('keydown',e=>{if(tournament.client&&controlKeys.includes(e.key.toLowerCase()))mpSendInput(e.key.toLowerCase(),true)});window.addEventListener('keyup',e=>{if(tournament.client&&controlKeys.includes(e.key.toLowerCase()))mpSendInput(e.key.toLowerCase(),false)});
+document.getElementById('mpCreate').onclick=mpCreateRoom;document.getElementById('mpJoin').onclick=()=>mpJoinRoom(mpRoom.value.trim().toUpperCase());document.getElementById('mpStart').onclick=mpStartTournament;document.getElementById('mpCopy').onclick=()=>{const v=document.getElementById('mpInvite').value;navigator.clipboard?.writeText(v).then(()=>mpSay('Enlace de invitación copiado.')).catch(()=>mpSay('Copia manualmente el enlace de invitación.'))};
+const roomParam=new URLSearchParams(location.search).get('room');if(roomParam){mpRoom.value=roomParam.toUpperCase();document.getElementById('mpEntryPanel').style.display='block';document.getElementById('mpHostPanel').style.display='none';mpSay('Código de sala detectado. Escribe tu nombre y únete.')}else{document.getElementById('mpEntryPanel').style.display='block';document.getElementById('mpHostPanel').style.display='none'}
+if(location.protocol==='file:'){mpSay('Para jugar entre dispositivos primero debes alojar este HTML en una dirección HTTPS pública. El código y el QR funcionarán después de publicarlo.')}
+// Host procesa inputs de ambos jugadores en la simulación original y distribuye el estado para espectadores.
+function mpApplyInput(f,opponent,input,dt){if(f.stun>0||performance.now()<(f.quizFrozenUntil||0))return;if(input.a)f.x-=4.2*dt;if(input.d)f.x+=4.2*dt;if(input.w&&f.group.position.y<.04&&f.vy<=0){f.vy=6.3;setState(f,'jump',.7)}if(input.s&&f.dodge<=0)dodge(f);if(input.j)attack(f,opponent,'j');if(input.k)attack(f,opponent,'k');if(input.l)attack(f,opponent,'l');if(input.h)attack(f,opponent,'h')}
+
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
+if(tournament.client&&tournament.clientFreezeUntil&&performance.now()>=tournament.clientFreezeUntil){tournament.clientFreezeUntil=0;document.getElementById('networkHud').classList.remove('quiz-frozen')}let [p,ai]=fighters;p.dir=ai.x>p.x?1:-1;ai.dir=p.x>ai.x?1:-1;
+p.group.rotation.y=p.dir>0?Math.PI/2:-Math.PI/2;ai.group.rotation.y=ai.dir>0?Math.PI/2:-Math.PI/2;
+if(active){
+ if(tournament.host&&tournament.currentMatch&&tournament.activeMatch&&now>=tournament.quiz.nextAt&&(!tournament.quiz.current||tournament.quiz.current.resolved||now>tournament.quiz.current.expiresAt))mpLaunchQuiz(now);
+ if(tournament.host&&tournament.currentMatch){mpApplyInput(p,ai,tournament.networkInput[0],dt);mpApplyInput(ai,p,tournament.networkInput[1],dt)}
+ else{if(p.stun<=0){if(keys.a)p.x-=4.2*dt;if(keys.d)p.x+=4.2*dt;if(keys.w&&p.group.position.y<.04&&p.vy<=0){p.vy=6.3;setState(p,'jump',.7)}if(keys.s)dodge(p);if(keys.j)attack(p,ai,'j');if(keys.k)attack(p,ai,'k');if(keys.l)attack(p,ai,'l');if(keys.h)attack(p,ai,'h')}
+ if(ai.stun<=0){let d=p.x-ai.x;if(Math.abs(d)>2.0){ai.x+=Math.sign(d)*2.0*dt;if(ai.dodge<=0)setState(ai,'run',.2)}else if(ai.cool<=0&&Math.random()<.06)attack(ai,p,Math.random()<.18?'l':Math.random()<.25?'h':Math.random()<.5?'k':'j');else if(Math.random()<.004)dodge(ai)}}
+ for(let f of fighters){f.vy-=13*dt;let nextY=f.group.position.y+f.vy*dt;if(nextY<=0){f.group.position.y=0;f.vy=0}else f.group.position.y=nextY;f.x=Math.max(-6.4,Math.min(6.4,f.x));f.group.position.x=f.x;if(f.cool>0)f.cool-=dt*60;if(f.attack>0){const before=f.attack;f.attack-=dt*60;if(f===p&&!f.hitDone&&before>({j:20,k:24,l:34,h:25}[f.attackType]||20)&&f.attack<=({j:20,k:24,l:34,h:25}[f.attackType]||20)){resolveStrike(f,ai);f.hitDone=true}else if(f===ai&&!f.hitDone&&before>({j:20,k:24,l:34,h:25}[f.attackType]||20)&&f.attack<=({j:20,k:24,l:34,h:25}[f.attackType]||20)){resolveStrike(f,p);f.hitDone=true}}if(f.stun>0)f.stun-=dt*60;if(f.dodge>0)f.dodge-=dt*60;
+ if(f.mixer)f.mixer.update(dt);
+ let moving=(f===p?(keys.a||keys.d):Math.abs(ai.x-p.x)>2);if(f.hp<=0)setState(f,'fall',999);else if(f.stun>0)setState(f,'hit',.3);else if(f.dodge>0)setState(f,'dodge',.3);else if(f.attack>0)setState(f,'attack',.3);else if(f.group.position.y>.12)setState(f,'jump',.3);else if(moving)setState(f,'run',.25);else setState(f,'idle',.25);
+ // Procedural secondary motion when the downloaded asset has no matching animation clip.
+ const currentActionKey=actionKeyFor(f,f.state);
+ if(f.model&&(!f.actions[currentActionKey]&&!f.actions[f.state]||!f.mixer||(f.state==='attack'&&(['j','k','l'].includes(f.attackType))))){
+  const tiger=f.kind==='tiger',t=elapsed*(tiger?8.8:6.2),wave=Math.sin(t),side=(f===p?1:-1);
+  f.model.rotation.copy(f.restRotation);f.model.position.copy(f.restPosition);f.model.scale.copy(f.restScale);
+  // Silueta y peso corporal diferentes para cada especie.
+  if(f.state==='idle'){
+   f.model.position.y+=Math.sin(elapsed*(tiger?2.2:1.65))*(tiger?.018:.026);
+   f.model.rotation.z=Math.sin(elapsed*1.35)*.012;
+   f.model.rotation.x=Math.sin(elapsed*1.8)*.012;
+  }
+  if(f.state==='run'){
+   f.model.position.y+=Math.abs(wave)*(tiger?.075:.045);
+   f.model.rotation.z=wave*(tiger?.055:.035);
+   f.model.rotation.x=Math.sin(t*2)*.025;
+   f.model.position.x+=Math.cos(t)*(tiger?.035:.018);
+  }
+  if(f.state==='jump'){
+   f.model.rotation.z=tiger?-.16:-.09;
+   f.model.rotation.x=tiger?.12:-.08;
+   f.model.position.y+=.035;
+  }
+  if(f.state==='attack'){
+   const total=({j:34,k:48,l:58,h:42}[f.attackType]||34),progress=1-Math.max(0,f.attack)/total;
+   const wind=Math.sin(Math.min(1,progress*1.35)*Math.PI),strike=Math.sin(Math.max(0,Math.min(1,(progress-.30)/.48))*Math.PI);
+   // Cada golpe tiene una silueta y una recuperación distintas.
+   if(f.attackType==='k') {f.model.rotation.z=-.10+strike*(tiger?-.30:-.38);f.model.rotation.x=.22+strike*.20;f.model.position.y+=strike*.10;}
+   else if(f.attackType==='h'){f.model.rotation.z=-.18+strike*.30;f.model.rotation.x=-.24+strike*.36;f.model.position.x+=strike*(tiger?.24:.34);}
+   else if(f.attackType==='l'){f.model.rotation.z=-.22+strike*.42;f.model.rotation.x=.30+strike*.28;f.model.position.x+=strike*.34;f.model.scale.x*=1+strike*.08;}
+   else {f.model.rotation.z=-.12+strike*(tiger?-.26:-.34);f.model.rotation.x=-.16+strike*.25;f.model.position.x+=strike*(tiger?.22:.28);}
+   f.model.rotation.y+=wind*(f.attackType==='h'?.16:.07);
+  }
+  if(f.state==='hit'){f.model.rotation.z=.24;f.model.rotation.x=-.10;f.model.position.x-=.10}
+  if(f.state==='dodge'){f.model.rotation.z=tiger?.32:.25;f.model.rotation.x=tiger?-.16:-.20;f.model.position.x-=.12}
+  if(f.state==='fall'){f.model.rotation.z=tiger?1.35:1.48;f.model.rotation.x=.16;f.model.position.y=-.30}
+  // Animación de articulaciones: patas, brazos, cabeza, columna y cola.
+  if(f.rig)animateFallbackRig(f,elapsed);
+  if(f.hasRig&&f.bones.length&&!f.useExternalAnimations){
+   for(let index=0;index<f.bones.length;index++){
+    const item=f.bones[index],n=item.name,b=item.bone;
+    b.rotation.copy(item.base);
+    const left=/left|_l\b|\.l\b/.test(n),phase=Math.sin(t+(left?0:Math.PI));
+    const isLeg=/leg|thigh|calf|shin|foot|paw|hind|fore/.test(n);
+    const isArm=/arm|forearm|hand|wrist|shoulder|paw/.test(n);
+    const isHead=/head|neck|jaw/.test(n),isTail=/tail/.test(n);
+    const isSpine=/spine|chest|hips|pelvis|torso/.test(n);
+    if(f.state==='idle'){
+     if(isSpine)b.rotation.x+=Math.sin(elapsed*1.8)*.025;
+     if(isHead)b.rotation.y+=Math.sin(elapsed*1.2)*.025;
+     if(isTail)b.rotation.z+=Math.sin(elapsed*2.8)*.16;
+    } else if(f.state==='run'){
+     if(isLeg)b.rotation.x+=phase*(tiger?.55:.34);
+     if(isArm)b.rotation.x+=phase*(tiger?.38:.42);
+     if(isSpine)b.rotation.x+=Math.sin(t*2)*.045;
+     if(isTail)b.rotation.z+=Math.sin(t)*.22;
+     if(isHead)b.rotation.x-=.035;
+    } else if(f.state==='jump'){
+     if(isLeg)b.rotation.x+=tiger?-.42:-.25;
+     if(isArm)b.rotation.x+=tiger?-.25:-.55;
+     if(isSpine)b.rotation.x+=-.12;
+     if(isTail)b.rotation.z+=.18;
+    } else if(f.state==='attack'){
+     const progress=1-f.attack/({j:34,k:48,l:58,h:42}[f.attackType]||34);
+     const strike=Math.sin(Math.max(0,Math.min(1,(progress-.25)/.5))*Math.PI);
+     if(f.attackType==='l' && tiger){
+      const crouch=Math.sin(Math.min(1,progress*2.2)*Math.PI/2),slash=Math.sin(Math.max(0,Math.min(1,(progress-.28)/.58))*Math.PI);
+      if(isLeg)b.rotation.x+=.65*crouch-.38*slash;
+      if(isArm)b.rotation.x+=-.25-1.55*Math.max(0,Math.sin((progress*2.15-(left?0:.5))*Math.PI));
+      if(isSpine){b.rotation.x+=-.28*crouch+.18*slash;b.rotation.y+=.24*Math.sin(progress*Math.PI*2)*slash}
+      if(isHead)b.rotation.x+=.18*crouch-.20*slash;
+      if(isTail)b.rotation.z+=.55;
+     }else if(f.attackType==='l' && !tiger){
+      const lift=Math.sin(Math.min(1,progress/.44)*Math.PI/2),slam=Math.sin(Math.max(0,Math.min(1,(progress-.48)/.42))*Math.PI);
+      if(isArm)b.rotation.x+=-.35-1.65*lift+1.85*slam;
+      if(isLeg)b.rotation.x+=.20+.35*slam;
+      if(isSpine){b.rotation.x+=-.18+.52*slam;b.rotation.z+=.08*Math.sin(progress*8*Math.PI)}
+      if(isHead)b.rotation.x+=.18*slam;
+     }else if(f.attackType==='j' && tiger){
+      const jab=Math.sin(Math.max(0,Math.min(1,(progress-.08)/.34))*Math.PI),cross=Math.sin(Math.max(0,Math.min(1,(progress-.43)/.42))*Math.PI);
+      if(isArm)b.rotation.x+=strike*(-.30-(left?1.25*jab+.75*cross:.75*jab+1.25*cross));
+      if(isSpine)b.rotation.y+=.30*jab-.42*cross;
+      if(isHead)b.rotation.y+=.10*cross;
+      if(isTail)b.rotation.z+=.18*cross;
+     }else if(f.attackType==='j' && !tiger){
+      const load=Math.sin(Math.min(1,progress/.38)*Math.PI/2),hook=Math.sin(Math.max(0,Math.min(1,(progress-.30)/.52))*Math.PI);
+      if(isArm)b.rotation.x+=-.30-1.0*load-1.05*hook;
+      if(isSpine){b.rotation.y+=.38*load-.52*hook;b.rotation.x+=-.12*load+.18*hook}
+      if(isHead)b.rotation.y+=.14*hook;
+     }else if(f.attackType==='k' && tiger){
+      const kick=Math.sin(Math.max(0,Math.min(1,(progress-.28)/.48))*Math.PI);
+      if(isLeg)b.rotation.x+=-1.55*kick;
+      if(isSpine){b.rotation.y+=.24*kick;b.rotation.z+=-.16*kick}
+      if(isArm)b.rotation.x+=-.42*kick;
+      if(isTail)b.rotation.z-=.22*kick;
+     }else if(f.attackType==='k' && !tiger){
+      const chamber=Math.sin(Math.min(1,progress/.42)*Math.PI/2),thrust=Math.sin(Math.max(0,Math.min(1,(progress-.38)/.48))*Math.PI);
+      if(isLeg)b.rotation.x+=-0.68*chamber-1.0*thrust;
+      if(isSpine){b.rotation.x+=-.12*thrust;b.rotation.y+=.12*thrust}
+      if(isArm)b.rotation.x+=-.38*thrust;
+     }else{
+      if(isArm)b.rotation.x+=strike*(f.attackType==='h'?-1.35:f.attackType==='l'?-1.5:-1.12);
+      if(isLeg)b.rotation.x+=strike*(f.attackType==='k'?-1.15:tiger?-.32:.18);
+      if(isHead)b.rotation.x+=strike*(tiger?-.24:-.16);
+      if(isSpine){b.rotation.x+=strike*(f.attackType==='h'?.34:-.30);b.rotation.z+=strike*(f.attackType==='h'?.22:-.08)}
+      if(isTail)b.rotation.z+=.30;
+     }
+    } else if(f.state==='hit'){
+     if(isSpine)b.rotation.z+=.20;
+     if(isHead)b.rotation.x+=.18;
+     if(isArm)b.rotation.x+=.32;
+    } else if(f.state==='dodge'){
+     if(isLeg)b.rotation.x+=-.38;
+     if(isSpine)b.rotation.z+=.22;
+     if(isHead)b.rotation.z+=-.12;
+    } else if(f.state==='fall'){
+     if(isLeg)b.rotation.x+=.65;
+     if(isArm)b.rotation.x+=-.45;
+     if(isSpine)b.rotation.z+=.42;
+     if(isHead)b.rotation.x+=.25;
+    }
+   }
+  }
+ }
+ f.shadow.position.x=f.x;f.shadow.material.opacity=f.state==='fall'?.22:.42;f.shadow.scale.setScalar(1+f.group.position.y*.2);
+ }
+ setBars();if(p.hp<=0||ai.hp<=0)finish(p.hp>ai.hp);
+}
+if(shake>0){camera.position.x=(Math.random()-.5)*shake;shake*=.88}else camera.position.x=0;
+for(let i=effects.length-1;i>=0;i--){const g=effects[i];g.userData.life-=dt;if(g.userData.wave){const q=1-g.userData.life/.58;g.scale.setScalar(1+q*5.5);g.material.opacity=Math.max(0,g.userData.life/.58)}else{g.children.forEach(m=>{m.position.addScaledVector(m.userData.v,dt);m.userData.v.y-=5*dt;m.material.opacity=Math.max(0,g.userData.life/.34)})}if(g.userData.life<=0){scene.remove(g);effects.splice(i,1)}}
+if(tournament.host&&tournament.currentMatch&&now-tournament.lastSync>180){tournament.lastSync=now;mpBroadcast({type:'snapshot',fighters:fighters.map(f=>({x:f.x,y:f.group.position.y,hp:f.hp,ry:f.group.rotation.y,rx:f.model?.rotation.x||0,rz:f.model?.rotation.y||0,rmy:f.model?.rotation.z||0,state:f.state,frozen:now<(f.quizFrozenUntil||0)}))})}
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+</script>
+<div id="tournamentUI">
+ <div class="mp-card">
+  <h2>INSTINTO MORTAL · TORNEO ONLINE</h2>
+  <p>Hasta 20 jugadores desde distintos dispositivos. Entra con un código o escanea el QR. Los combates son 1 contra 1 y el ganador avanza hasta la final. Cada 5 segundos aparece un reto de términos algebraicos semejantes: la primera respuesta correcta congela al rival durante 3 segundos.</p>
+  <div id="mpEntryPanel">
+   <div class="mp-grid"><div><label>Tu nombre</label><input id="mpName" maxlength="18" placeholder="Escribe tu nombre" value="Jugador"><label>Elige tu luchador</label><select id="mpSpecies"></select></div><div><label>Código de sala</label><input id="mpRoom" maxlength="32" placeholder="Ej. IM3-ABC123"><button id="mpJoin" style="width:100%">UNIRME A LA SALA</button></div></div>
+   <button id="mpCreate" style="width:100%;margin-top:12px">CREAR SALA COMO ORGANIZADOR</button>
+  </div>
+  <div id="mpHostPanel" style="display:none">
+   <div class="mp-code" id="mpCode">---</div><div class="mp-grid"><div><img id="mpQR" alt="Código QR de invitación"><p style="text-align:center">Escanea para entrar</p></div><div><label>Enlace para compartir</label><input id="mpInvite" readonly><button id="mpCopy">COPIAR ENLACE</button><div class="mp-list" id="mpPlayers">Esperando participantes…</div><p id="mpCount">0 / 20 participantes</p></div></div>
+   <button id="mpStart" style="width:100%">INICIAR TORNEO</button>
+   <p>El organizador debe mantener esta pestaña abierta durante todo el torneo. Se necesitan al menos 2 jugadores.</p>
+  </div>
+  <p id="mpStatus">Listo para crear o unirse a una sala.</p>
+  <div id="mpBracket"></div>
+  <p style="font-size:10px;color:#9ba5ac">Conexión experimental mediante PeerJS/WebRTC. Se requiere abrir esta página desde una dirección HTTPS pública para que otros dispositivos puedan entrar.</p>
+ </div>
+</div>
+<div id="algebraQuiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+ <h3 id="quizTitle">¡RETO DE ÁLGEBRA!</h3>
+ <div id="quizClock">RESPONDE ANTES QUE TU RIVAL</div>
+ <p id="quizQuestion"></p>
+ <div id="quizOptions"></div>
+ <div id="quizFeedback"></div>
+</div>
+<div id="networkHud"><div class="mp-status" id="mpLiveStatus">Conectado</div><pre id="mpBracketLive" style="display:none;position:fixed;right:10px;top:10px;max-width:min(330px,45vw);max-height:34vh;overflow:auto;white-space:pre-wrap;background:#080d12e8;border:1px solid #806744;padding:10px;color:#e9d7b4;font:11px/1.4 Arial"></pre><div class="mp-controls" id="mpControls" style="display:none"><button data-mp="a">◀ MOVER</button><button data-mp="w">SALTAR</button><button data-mp="d">MOVER ▶</button><button data-mp="s">ESQUIVAR</button><button data-mp="j">PUÑO</button><button data-mp="k">PATADA</button><button data-mp="h">EMPUJÓN</button><button data-mp="l">ESPECIAL</button></div></div>
+</body></html>
